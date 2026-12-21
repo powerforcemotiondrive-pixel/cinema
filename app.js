@@ -53,6 +53,7 @@ const statTotal = document.getElementById('stat-total');
 const statAvgImdb = document.getElementById('stat-avg-imdb');
 const statAvgSandra = document.getElementById('stat-avg-sandra');
 const statAvgPhil = document.getElementById('stat-avg-phil');
+const statAvgCombined = document.getElementById('stat-avg-combined');
 const statHours = document.getElementById('stat-hours');
 
 function populateGenres() {
@@ -85,6 +86,11 @@ function updateStats() {
   const philNums = films.map((f) => f.philRating).filter((n) => typeof n === 'number' && !isNaN(n));
   statAvgPhil.textContent = philNums.length
     ? `${(philNums.reduce((a, b) => a + b, 0) / philNums.length).toFixed(1)}★`
+    : '—';
+
+  const combinedNums = [...sandraNums, ...philNums];
+  statAvgCombined.textContent = combinedNums.length
+    ? `${(combinedNums.reduce((a, b) => a + b, 0) / combinedNums.length).toFixed(1)}★`
     : '—';
 
   const totalMins = films.reduce((sum, f) => sum + (Number(f.runtime) || 0), 0);
