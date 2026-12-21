@@ -593,7 +593,17 @@ searchInput.addEventListener('input', render);
 genreFilter.addEventListener('change', render);
 sortSelect.addEventListener('change', render);
 
+function renderFilmStrip() {
+  const strip = document.getElementById('film-strip');
+  if (!strip) return;
+  const withPosters = films.filter((f) => f.poster).slice(0, 14);
+  strip.innerHTML = withPosters
+    .map((f) => `<div class="film-strip-frame"><img src="${escapeHtml(f.poster)}" alt="" loading="lazy" onerror="this.parentElement.remove()" /></div>`)
+    .join('');
+}
+
 populateGenres();
 updateStats();
+renderFilmStrip();
 render();
 syncFromCloud();
