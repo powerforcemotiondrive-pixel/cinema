@@ -1,14 +1,14 @@
 :root {
-  --bg: #08080b;
-  --surface: #121218;
-  --surface-hover: #191922;
-  --border: rgba(255, 255, 255, 0.08);
-  --text: #f4f4f5;
-  --muted: #a1a1aa;
-  --gold: #f59e0b;
-  --gold-soft: rgba(245, 158, 11, 0.14);
-  --crimson: #e11d48;
-  --crimson-soft: rgba(225, 29, 72, 0.16);
+  --bg: #050a18;
+  --surface: #0b142b;
+  --surface-hover: #111e3d;
+  --border: rgba(148, 163, 184, 0.16);
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+  --gold: #38bdf8;
+  --gold-soft: rgba(56, 189, 248, 0.15);
+  --crimson: #2563eb;
+  --crimson-soft: rgba(37, 99, 235, 0.2);
   --radius: 14px;
 }
 
@@ -31,7 +31,7 @@ body {
   position: fixed;
   inset: -20% -10% auto -10%;
   height: 520px;
-  background: radial-gradient(ellipse at 50% 0%, rgba(225, 29, 72, 0.18), rgba(245, 158, 11, 0.08) 45%, transparent 72%);
+  background: radial-gradient(ellipse at 50% 0%, rgba(37, 99, 235, 0.28), rgba(56, 189, 248, 0.12) 45%, transparent 72%);
   pointer-events: none;
   z-index: 0;
 }
@@ -73,7 +73,7 @@ h1 {
 }
 
 h1 .accent {
-  background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 45%, #fb7185 100%);
+  background: linear-gradient(135deg, #bae6fd 0%, #38bdf8 45%, #3b82f6 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;

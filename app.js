@@ -1,4 +1,24 @@
 const STORAGE_KEY = 'sandra_phil_cinema_list_v1';
+const OMDB_KEY_STORAGE = 'sandra_phil_omdb_key';
+const POSTER_CACHE_STORAGE = 'sandra_phil_poster_cache_v1';
+
+function loadPosterCache() {
+  try {
+    return JSON.parse(localStorage.getItem(POSTER_CACHE_STORAGE) || '{}');
+  } catch {
+    return {};
+  }
+}
+
+function savePosterCache(cache) {
+  try {
+    localStorage.setItem(POSTER_CACHE_STORAGE, JSON.stringify(cache));
+  } catch (e) {
+    console.warn('Could not save poster cache:', e);
+  }
+}
+
+let posterCache = loadPosterCache();
 
 function loadFilms() {
   try {
@@ -155,7 +175,8 @@ function render() {
           : '';
         const imdbBadge = f.imdbRating ? `★ ${Number(f.imdbRating).toFixed(1)} IMDb` : 'IMDb —';
         const ourBadge = f.yourRating ? `♥ ${f.yourRating}/10 Ours` : 'Unrated';
-        const posterImg = f.poster ? `<img src="${escapeHtml(f.poster)}" alt="${escapeHtml(f.title)} poster" loading="lazy" />` : '';
+        const posterUrl = f.poster || posterCache[f.id] || '';
+        const posterImg = posterUrl ? `<img src="${escapeHtml(posterUrl)}" alt="${escapeHtml(f.title)} poster" loading="lazy" />` : '';
         const genresHtml = (f.genres || [])
           .slice(0, 4)
           .map((g) => `<span class="genre-pill">${escapeHtml(g)}</span>`)
@@ -254,6 +275,45 @@ document.getElementById('export-btn').addEventListener('click', () => {
   a.download = 'sandra-and-phil-cinema-list.json';
   a.click();
   URL.revokeObjectURL(a.href);
+});
+
+async function fetchMissingPosters(apiKey) {
+  const targets = films.filter((f) => f.id && f.id.startsWith('tt') && !f.poster && !posterCache[f.id]);
+  if (targets.length === 0) {
+    alert('All posters are already cached!');
+    return;
+  }
+
+  let fetched = 0;
+  for (const film of targets) {
+    try {
+      const res = await fetch(`https://www.omdbapi.com/?i=${encodeURIComponent(film.id)}&apikey=${encodeURIComponent(apiKey)}`);
+      const data = await res.json();
+      if (data && data.Poster && data.Poster !== 'N/A') {
+        posterCache[film.id] = data.Poster;
+        fetched++;
+      }
+    } catch (err) {
+      console.warn('Poster fetch failed for', film.id, err);
+    }
+  }
+
+  savePosterCache(posterCache);
+  render();
+  alert(`Fetched ${fetched} poster thumbnails!`);
+}
+
+document.getElementById('poster-settings-btn').addEventListener('click', () => {
+  const current = localStorage.getItem(OMDB_KEY_STORAGE) || '';
+  const key = prompt('Enter your free OMDb API key (from omdbapi.com) to fetch film poster thumbnails:', current);
+  if (key === null) return;
+  const trimmed = key.trim();
+  if (!trimmed) {
+    localStorage.removeItem(OMDB_KEY_STORAGE);
+    return;
+  }
+  localStorage.setItem(OMDB_KEY_STORAGE, trimmed);
+  fetchMissingPosters(trimmed);
 });
 
 searchInput.addEventListener('input', render);
