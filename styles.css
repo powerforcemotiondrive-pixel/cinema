@@ -212,7 +212,7 @@ input:focus, select:focus, textarea:focus {
 
 .film-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
   gap: 1.35rem;
 }
 
@@ -482,10 +482,33 @@ input:focus, select:focus, textarea:focus {
 }
 
 @media (max-width: 640px) {
+  .hero {
+    padding: 2.5rem 1rem 1.75rem;
+  }
+  .container {
+    padding: 1.25rem 1rem 3rem;
+  }
   .stats-bar {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+  .hero-actions {
+    flex-direction: column;
+  }
+  .hero-actions .btn {
+    width: 100%;
+  }
+  .select-wrap {
+    width: 100%;
+  }
+  .select-wrap select {
+    flex: 1 1 140px;
+    min-width: 0;
+    width: 100%;
+  }
   .form-grid {
     grid-template-columns: 1fr;
+  }
+  .modal {
+    padding: 1.15rem;
   }
 }
