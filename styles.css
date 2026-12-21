@@ -977,8 +977,14 @@ input:focus, select:focus, textarea:focus {
   }
 }
 
+.up-next-grid {
+  margin-bottom: 1.75rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--border);
+}
+
 .mobile-summary {
-  display: none;
+  display: none !important;
 }
 
 .quick-filters {

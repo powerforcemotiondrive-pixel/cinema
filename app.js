@@ -276,10 +276,11 @@ function render() {
       `
       : '';
 
-  grid.innerHTML =
-    milestoneCard +
-    displayList
-      .map((f) => {
+  const upNextGrid = document.getElementById('up-next-grid');
+  const upNextItems = displayList.filter((f) => f.status === 'up-next');
+  const regularItems = displayList.filter((f) => f.status !== 'up-next');
+
+  const renderCard = (f) => {
         const isUpNext = f.status === 'up-next';
         const isFirstTogether = f.id === 'tt14230458';
         const isLoved = (Number(f.sandraRating) >= 4.5) || (Number(f.philRating) >= 4.5);
