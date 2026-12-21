@@ -1091,3 +1091,10 @@ input:focus, select:focus, textarea:focus {
     display: none;
   }
 }
+
+@media (min-width: 641px) {
+  .film-card .poster-wrap,
+  .film-card .card-body {
+    display: flex !important;
+  }
+}
