@@ -106,19 +106,20 @@ function populateGenres() {
 }
 
 function updateStats() {
-  statTotal.textContent = films.length;
+  const viewFilms = films.filter((f) => (f.listOwner || 'both') === currentView);
+  statTotal.textContent = viewFilms.length;
 
-  const imdbNums = films.map((f) => f.imdbRating).filter((n) => typeof n === 'number' && !isNaN(n));
+  const imdbNums = viewFilms.map((f) => f.imdbRating).filter((n) => typeof n === 'number' && !isNaN(n));
   statAvgImdb.textContent = imdbNums.length
     ? (imdbNums.reduce((a, b) => a + b, 0) / imdbNums.length).toFixed(1)
     : '—';
 
-  const sandraNums = films.map((f) => f.sandraRating).filter((n) => typeof n === 'number' && !isNaN(n));
+  const sandraNums = viewFilms.map((f) => f.sandraRating).filter((n) => typeof n === 'number' && !isNaN(n));
   statAvgSandra.textContent = sandraNums.length
     ? `${(sandraNums.reduce((a, b) => a + b, 0) / sandraNums.length).toFixed(1)}★`
     : '—';
 
-  const philNums = films.map((f) => f.philRating).filter((n) => typeof n === 'number' && !isNaN(n));
+  const philNums = viewFilms.map((f) => f.philRating).filter((n) => typeof n === 'number' && !isNaN(n));
   statAvgPhil.textContent = philNums.length
     ? `${(philNums.reduce((a, b) => a + b, 0) / philNums.length).toFixed(1)}★`
     : '—';
@@ -128,7 +129,7 @@ function updateStats() {
     ? `${(combinedNums.reduce((a, b) => a + b, 0) / combinedNums.length).toFixed(1)}★`
     : '—';
 
-  const totalMins = films.reduce((sum, f) => sum + (Number(f.runtime) || 0), 0);
+  const totalMins = viewFilms.reduce((sum, f) => sum + (Number(f.runtime) || 0), 0);
   statHours.textContent = `${Math.round(totalMins / 60)}h`;
 }
 
@@ -231,7 +232,8 @@ function render() {
     }
   });
 
-  resultsMeta.textContent = `Showing ${filtered.length} of ${films.length} films`;
+  const viewTotal = films.filter((f) => (f.listOwner || 'both') === currentView).length;
+  resultsMeta.textContent = `Showing ${filtered.length} of ${viewTotal} films`;
 
   const milestoneCard =
     currentView === 'both' && films.filter((f) => (f.listOwner || 'both') === 'both').length < 100 && !query && genre === 'all'
@@ -638,6 +640,7 @@ document.querySelectorAll('.view-btn').forEach((btn) => {
     document.body.classList.remove('view-sandra', 'view-phil');
     if (currentView === 'sandra') document.body.classList.add('view-sandra');
     if (currentView === 'phil') document.body.classList.add('view-phil');
+    updateStats();
     render();
   });
 });
