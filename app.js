@@ -199,17 +199,21 @@ function render() {
   const genre = genreFilter.value;
   const sort = sortSelect.value;
 
+  const isMobile = window.innerWidth <= 640;
+
   let filtered = films.filter((f) => {
     const owner = f.listOwner || 'both';
     if (owner !== currentView) return false;
     if (currentView === 'both' && f.status && f.status !== 'seen' && f.status !== 'up-next' && f.status !== 'Seen at the Cinema') {
       return false;
     }
-    if (currentQuickFilter === 'up-next' && f.status !== 'up-next') return false;
-    if (currentQuickFilter === 'all' && f.status === 'up-next') return false;
-    if (currentQuickFilter === 'loved' && !((Number(f.sandraRating) >= 4.5) || (Number(f.philRating) >= 4.5))) return false;
-    if (currentQuickFilter === 'cinema' && f.status !== 'seen' && f.status !== 'Seen at the Cinema' && f.status) return false;
-    if (currentQuickFilter === 'mubi' && f.status !== 'Seen on MUBI') return false;
+    if (isMobile) {
+      if (currentQuickFilter === 'up-next' && f.status !== 'up-next') return false;
+      if (currentQuickFilter === 'all' && f.status === 'up-next') return false;
+      if (currentQuickFilter === 'loved' && !((Number(f.sandraRating) >= 4.5) || (Number(f.philRating) >= 4.5))) return false;
+      if (currentQuickFilter === 'cinema' && f.status !== 'seen' && f.status !== 'Seen at the Cinema' && f.status) return false;
+      if (currentQuickFilter === 'mubi' && f.status !== 'Seen on MUBI') return false;
+    }
     const matchesGenre = genre === 'all' || (f.genres || []).includes(genre);
     if (!matchesGenre) return false;
     if (!query) return true;
@@ -244,12 +248,12 @@ function render() {
 
   const viewTotal = films.filter((f) => (f.listOwner || 'both') === currentView).length;
   const totalFiltered = filtered.length;
-  const displayList = currentQuickFilter === 'up-next' ? filtered : filtered.slice(0, visibleLimit);
+  const displayList = !isMobile || currentQuickFilter === 'up-next' ? filtered : filtered.slice(0, visibleLimit);
   resultsMeta.textContent = `Showing ${displayList.length} of ${totalFiltered} films (${viewTotal} total in list)`;
 
   const loadMoreWrap = document.getElementById('load-more-wrap');
   if (loadMoreWrap) {
-    loadMoreWrap.hidden = currentQuickFilter === 'up-next' || displayList.length >= totalFiltered;
+    loadMoreWrap.hidden = !isMobile || currentQuickFilter === 'up-next' || displayList.length >= totalFiltered;
   }
 
   const milestoneCard =

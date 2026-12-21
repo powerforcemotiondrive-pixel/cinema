@@ -861,7 +861,7 @@ input:focus, select:focus, textarea:focus {
 }
 
 .quick-filters {
-  display: flex;
+  display: none;
   gap: 0.45rem;
   flex-wrap: wrap;
   margin-bottom: 1rem;
@@ -885,11 +885,18 @@ input:focus, select:focus, textarea:focus {
 }
 
 .load-more-wrap {
+  display: none;
   text-align: center;
   margin-top: 1.5rem;
 }
 
 @media (max-width: 640px) {
+  .quick-filters {
+    display: flex;
+  }
+  .load-more-wrap:not([hidden]) {
+    display: block;
+  }
   .film-grid {
     gap: 0.55rem;
   }
@@ -975,7 +982,7 @@ input:focus, select:focus, textarea:focus {
 }
 
 .quick-filters {
-  display: flex;
+  display: none;
   gap: 0.45rem;
   flex-wrap: wrap;
   margin-bottom: 1rem;
@@ -999,11 +1006,18 @@ input:focus, select:focus, textarea:focus {
 }
 
 .load-more-wrap {
+  display: none;
   text-align: center;
   margin-top: 1.5rem;
 }
 
 @media (max-width: 640px) {
+  .quick-filters {
+    display: flex;
+  }
+  .load-more-wrap:not([hidden]) {
+    display: block;
+  }
   .film-grid {
     gap: 0.55rem;
   }
