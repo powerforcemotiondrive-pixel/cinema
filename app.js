@@ -252,7 +252,7 @@ function render() {
         const imdbBadge = f.imdbRating ? `★ ${Number(f.imdbRating).toFixed(1)} IMDb` : 'IMDb —';
         const ourBadge = f.yourRating ? `♥ ${f.yourRating}/10 Ours` : 'Unrated';
         const posterUrl = f.poster || posterCache[f.id] || '';
-        const posterImg = posterUrl ? `<img src="${escapeHtml(posterUrl)}" alt="${escapeHtml(f.title)} poster" loading="lazy" />` : '';
+        const posterImg = posterUrl ? `<img src="${escapeHtml(posterUrl)}" alt="${escapeHtml(f.title)} poster" loading="lazy" onerror="this.remove()" />` : '';
         const genresHtml = (f.genres || [])
           .slice(0, 4)
           .map((g) => `<span class="genre-pill">${escapeHtml(g)}</span>`)
