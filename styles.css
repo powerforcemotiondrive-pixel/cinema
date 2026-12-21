@@ -933,3 +933,69 @@ input:focus, select:focus, textarea:focus {
     padding: 1.15rem;
   }
 }
+
+.mobile-summary {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .mobile-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.85rem 1rem;
+    cursor: pointer;
+  }
+  .mobile-summary-info {
+    min-width: 0;
+    flex: 1;
+  }
+  .mobile-summary-title {
+    font-family: 'Cinzel', Georgia, serif;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .mobile-summary-meta {
+    font-size: 0.78rem;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .mobile-summary-right {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-shrink: 0;
+  }
+  .mobile-combined-score {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--gold);
+    background: var(--gold-soft);
+    padding: 0.25rem 0.55rem;
+    border-radius: 6px;
+  }
+  .mobile-expand-btn {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 7px;
+    width: 2rem;
+    height: 2rem;
+    font-size: 0.9rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .film-card:not(.is-expanded) .poster-wrap,
+  .film-card:not(.is-expanded) .card-body {
+    display: none;
+  }
+}
