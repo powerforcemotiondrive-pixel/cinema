@@ -106,7 +106,7 @@ function populateGenres() {
 }
 
 function updateStats() {
-  const viewFilms = films.filter((f) => (f.listOwner || 'both') === currentView);
+  const viewFilms = films.filter((f) => (f.listOwner || 'both') === currentView && f.status !== 'up-next');
   statTotal.textContent = viewFilms.length;
 
   const imdbNums = viewFilms.map((f) => f.imdbRating).filter((n) => typeof n === 'number' && !isNaN(n));
