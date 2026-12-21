@@ -364,7 +364,7 @@ addForm.addEventListener('submit', async (e) => {
   closeModal();
 });
 
-document.getElementById('export-btn').addEventListener('click', () => {
+document.getElementById('export-btn')?.addEventListener('click', () => {
   const blob = new Blob([JSON.stringify(films, null, 2)], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
@@ -399,7 +399,7 @@ async function fetchMissingPosters(apiKey) {
   alert(`Fetched ${fetched} poster thumbnails!`);
 }
 
-document.getElementById('poster-settings-btn').addEventListener('click', () => {
+document.getElementById('poster-settings-btn')?.addEventListener('click', () => {
   const current = localStorage.getItem(OMDB_KEY_STORAGE) || '';
   const key = prompt('Enter your free OMDb API key (from omdbapi.com) to fetch film poster thumbnails:', current);
   if (key === null) return;
@@ -432,7 +432,7 @@ grid.addEventListener('click', (e) => {
   render();
 });
 
-document.getElementById('sync-settings-btn').addEventListener('click', () => {
+document.getElementById('sync-settings-btn')?.addEventListener('click', () => {
   const current = localStorage.getItem(FIREBASE_URL_STORAGE) || '';
   const url = prompt(
     'Enter your Firebase Realtime Database URL (e.g. https://your-app-default-rtdb.firebaseio.com) to sync ratings & films between Sandra and Phil:',
