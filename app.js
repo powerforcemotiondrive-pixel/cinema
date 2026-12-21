@@ -207,6 +207,9 @@ function render() {
   });
 
   filtered.sort((a, b) => {
+    const aUp = a.status === 'up-next' ? 0 : 1;
+    const bUp = b.status === 'up-next' ? 0 : 1;
+    if (aUp !== bUp) return aUp - bUp;
     switch (sort) {
       case 'position-asc':
         return (a.position || 0) - (b.position || 0);
@@ -254,6 +257,7 @@ function render() {
     milestoneCard +
     filtered
       .map((f) => {
+        const isUpNext = f.status === 'up-next';
         const isFirstTogether = f.id === 'tt14230458';
         const isLoved = (Number(f.sandraRating) >= 4.5) || (Number(f.philRating) >= 4.5);
         const cardClass = [
@@ -261,11 +265,15 @@ function render() {
           isFirstTogether ? 'is-first-together' : '',
           isLoved ? 'is-loved' : ''
         ].filter(Boolean).join(' ');
+        const upNextBanner = isUpNext ? '<div class="up-next-banner">★ Up Next — Want to See</div>' : '';
         const firstBanner = isFirstTogether
           ? '<div class="milestone-banner">♥ First Film We Saw Together</div>'
           : '';
         const lovedBanner = isLoved
           ? '<div class="loved-banner">♥ Loved</div>'
+          : '';
+        const markSeenBtn = isUpNext
+          ? `<button type="button" class="mark-seen-btn" data-id="${escapeHtml(f.id)}">✓ Mark as Seen</button>`
           : '';
         const imdbBadge = f.imdbRating ? `★ ${Number(f.imdbRating).toFixed(1)} IMDb` : 'IMDb —';
         const ourBadge = f.yourRating ? `♥ ${f.yourRating}/10 Ours` : 'Unrated';
@@ -296,6 +304,7 @@ function render() {
 
         return `
         <article class="${cardClass}">
+          ${upNextBanner}
           ${firstBanner}
           ${lovedBanner}
           <div class="poster-wrap" style="background: ${fallback.bg}">
@@ -328,6 +337,7 @@ function render() {
               </form>
             </div>
             <div class="card-links">
+              ${markSeenBtn}
               <a class="link-btn" href="${getImdbUrl(f)}" target="_blank" rel="noopener noreferrer">IMDb</a>
               <a class="link-btn" href="${getTrailerUrl(f)}" target="_blank" rel="noopener noreferrer">▶ Trailer</a>
               <a class="link-btn" href="${getReviewsUrl(f)}" target="_blank" rel="noopener noreferrer">Reviews</a>
@@ -385,6 +395,7 @@ addForm.addEventListener('submit', async (e) => {
   const newFilm = {
     position: films.length + 1,
     listOwner: currentView,
+    status: String(data.get('status') || 'seen'),
     id,
     title: String(data.get('title')).trim(),
     originalTitle: String(data.get('title')).trim(),
@@ -461,6 +472,18 @@ document.getElementById('poster-settings-btn')?.addEventListener('click', () => 
 });
 
 grid.addEventListener('click', (e) => {
+  const markSeenBtn = e.target.closest('.mark-seen-btn');
+  if (markSeenBtn) {
+    const film = films.find((f) => f.id === markSeenBtn.dataset.id);
+    if (film) {
+      film.status = 'seen';
+      saveFilms(films);
+      updateStats();
+      render();
+    }
+    return;
+  }
+
   const toggleBtn = e.target.closest('.comment-toggle-btn');
   if (toggleBtn) {
     const expanded = toggleBtn.dataset.expanded === 'true';

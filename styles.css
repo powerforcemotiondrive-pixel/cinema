@@ -319,6 +319,32 @@ input:focus, select:focus, textarea:focus {
   padding: 0.35rem 0.75rem;
 }
 
+.up-next-banner {
+  background: linear-gradient(90deg, var(--gold), var(--crimson));
+  color: #08080b;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-align: center;
+  padding: 0.35rem 0.75rem;
+}
+
+.mark-seen-btn {
+  background: var(--gold-soft);
+  color: var(--gold);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 7px;
+  padding: 0.35rem 0.65rem;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.mark-seen-btn:hover {
+  filter: brightness(1.15);
+}
+
 .milestone-banner {
   background: linear-gradient(90deg, var(--gold), #fb7185);
   color: #08080b;
