@@ -259,16 +259,20 @@ function render() {
           .join('');
         const notesHtml = f.notes ? `<p class="card-notes">"${escapeHtml(f.notes)}"</p>` : '';
         const commentsHtml = (f.comments || [])
-          .map(
-            (c, idx) =>
-              `<div class="comment-item">
-                <div><span class="comment-author">${escapeHtml(c.author)}:</span>${escapeHtml(c.text)}</div>
+          .map((c, idx) => {
+            const isLong = c.text.length > 90;
+            const shortText = isLong ? `${c.text.slice(0, 90)}…` : c.text;
+            const toggleBtn = isLong
+              ? `<button type="button" class="comment-toggle-btn" data-expanded="false">Read more</button>`
+              : '';
+            return `<div class="comment-item">
+                <div><span class="comment-author">${escapeHtml(c.author)}:</span><span class="comment-text" data-full="${escapeHtml(c.text)}" data-short="${escapeHtml(shortText)}">${escapeHtml(shortText)}</span>${toggleBtn}</div>
                 <div class="comment-actions">
                   <button type="button" class="comment-action-btn" data-action="edit" data-id="${escapeHtml(f.id)}" data-idx="${idx}" title="Edit comment">✎</button>
                   <button type="button" class="comment-action-btn" data-action="delete" data-id="${escapeHtml(f.id)}" data-idx="${idx}" title="Delete comment">&times;</button>
                 </div>
-              </div>`
-          )
+              </div>`;
+          })
           .join('');
 
         return `
@@ -436,6 +440,18 @@ document.getElementById('poster-settings-btn')?.addEventListener('click', () => 
 });
 
 grid.addEventListener('click', (e) => {
+  const toggleBtn = e.target.closest('.comment-toggle-btn');
+  if (toggleBtn) {
+    const expanded = toggleBtn.dataset.expanded === 'true';
+    const textSpan = toggleBtn.previousElementSibling;
+    if (textSpan) {
+      textSpan.textContent = expanded ? textSpan.dataset.short : textSpan.dataset.full;
+      toggleBtn.dataset.expanded = String(!expanded);
+      toggleBtn.textContent = expanded ? 'Read more' : 'Show less';
+    }
+    return;
+  }
+
   const commentBtn = e.target.closest('.comment-action-btn');
   if (commentBtn) {
     const filmId = commentBtn.dataset.id;

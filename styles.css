@@ -493,6 +493,20 @@ input:focus, select:focus, textarea:focus {
   color: var(--gold);
 }
 
+.comment-toggle-btn {
+  background: none;
+  border: none;
+  color: var(--gold);
+  cursor: pointer;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0 0 0 0.25rem;
+}
+
+.comment-toggle-btn:hover {
+  text-decoration: underline;
+}
+
 .comment-author {
   font-weight: 700;
   color: var(--gold);
