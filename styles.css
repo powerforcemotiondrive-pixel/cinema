@@ -242,6 +242,22 @@ input:focus, select:focus, textarea:focus {
   background: linear-gradient(160deg, rgba(225, 29, 72, 0.12), var(--surface) 60%);
 }
 
+.film-card.is-loved {
+  border-color: rgba(244, 114, 182, 0.75);
+  box-shadow: 0 0 28px rgba(236, 72, 153, 0.22);
+}
+
+.loved-banner {
+  background: linear-gradient(90deg, #ec4899, #f472b6);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-align: center;
+  padding: 0.35rem 0.75rem;
+}
+
 .milestone-banner {
   background: linear-gradient(90deg, var(--gold), #fb7185);
   color: #08080b;

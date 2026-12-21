@@ -203,9 +203,17 @@ function render() {
     filtered
       .map((f) => {
         const isFirstTogether = f.id === 'tt14230458';
-        const cardClass = isFirstTogether ? 'film-card is-first-together' : 'film-card';
+        const isLoved = (Number(f.sandraRating) >= 4.5) || (Number(f.philRating) >= 4.5);
+        const cardClass = [
+          'film-card',
+          isFirstTogether ? 'is-first-together' : '',
+          isLoved ? 'is-loved' : ''
+        ].filter(Boolean).join(' ');
         const firstBanner = isFirstTogether
           ? '<div class="milestone-banner">♥ First Film We Saw Together</div>'
+          : '';
+        const lovedBanner = isLoved
+          ? '<div class="loved-banner">♥ Loved</div>'
           : '';
         const imdbBadge = f.imdbRating ? `★ ${Number(f.imdbRating).toFixed(1)} IMDb` : 'IMDb —';
         const ourBadge = f.yourRating ? `♥ ${f.yourRating}/10 Ours` : 'Unrated';
@@ -220,6 +228,7 @@ function render() {
         return `
         <article class="${cardClass}">
           ${firstBanner}
+          ${lovedBanner}
           <div class="poster-wrap">
             ${posterImg}
             <div class="poster-overlay"></div>
