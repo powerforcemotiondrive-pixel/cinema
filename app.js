@@ -219,7 +219,6 @@ function render() {
             <div class="poster-overlay"></div>
             <div class="poster-badges">
               <span class="badge badge-imdb">${imdbBadge}</span>
-              <span class="badge badge-ours">${ourBadge}</span>
             </div>
             <h3 class="poster-fallback-title">${escapeHtml(f.title)}</h3>
           </div>
