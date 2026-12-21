@@ -1165,3 +1165,64 @@ textarea {
   padding: 0.32rem 0.6rem;
   font-size: 0.74rem;
 }
+
+/* Light Mode */
+:root {
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface-hover: #f1f5f9;
+  --border: rgba(15, 23, 42, 0.1);
+  --text: #0f172a;
+  --muted: #475569;
+  --gold: #0284c7;
+  --gold-soft: rgba(2, 132, 199, 0.12);
+  --crimson: #2563eb;
+  --crimson-soft: rgba(37, 99, 235, 0.12);
+}
+
+body.view-sandra {
+  --bg: #fffbeb;
+  --surface: #ffffff;
+  --surface-hover: #fef3c7;
+  --gold: #d97706;
+  --gold-soft: rgba(217, 119, 6, 0.14);
+  --crimson: #b45309;
+}
+
+body.view-phil {
+  --bg: #f0fdf4;
+  --surface: #ffffff;
+  --surface-hover: #dcfce7;
+  --gold: #059669;
+  --gold-soft: rgba(5, 150, 105, 0.14);
+  --crimson: #047857;
+}
+
+.btn-primary,
+.view-btn.active {
+  color: #ffffff;
+}
+
+.card-director,
+.card-notes,
+.comment-item {
+  color: #334155;
+}
+
+.card-notes,
+.dual-ratings,
+.comment-item {
+  background: rgba(15, 23, 42, 0.03);
+}
+
+.genre-pill,
+.link-btn,
+.mobile-expand-btn {
+  background: rgba(15, 23, 42, 0.04);
+  color: #334155;
+}
+
+.modal {
+  background: #ffffff;
+  border-color: rgba(15, 23, 42, 0.14);
+}
