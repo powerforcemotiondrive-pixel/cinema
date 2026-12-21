@@ -387,6 +387,32 @@ input:focus, select:focus, textarea:focus {
   filter: brightness(1.15);
 }
 
+.delete-film-btn {
+  margin-left: auto;
+  background: rgba(239, 68, 68, 0.12);
+  color: #fca5a5;
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  border-radius: 7px;
+  padding: 0.35rem 0.6rem;
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.delete-film-btn:hover {
+  background: rgba(239, 68, 68, 0.25);
+}
+
+.platform-pill {
+  font-size: 0.7rem;
+  color: var(--gold);
+  background: var(--gold-soft);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  font-weight: 600;
+}
+
 .milestone-banner {
   background: linear-gradient(90deg, var(--gold), #fb7185);
   color: #08080b;

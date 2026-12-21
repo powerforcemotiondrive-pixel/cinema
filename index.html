@@ -98,15 +98,24 @@
       <form id="add-film-form">
         <div class="form-grid">
           <label class="full">
-            <span>Status</span>
+            <span>Status / Where Seen</span>
             <select name="status">
-              <option value="seen">Seen at Cinema</option>
+              <option value="Seen at the Cinema">Seen at the Cinema</option>
+              <option value="Seen on Netflix">Seen on Netflix</option>
+              <option value="Seen on MUBI">Seen on MUBI</option>
+              <option value="Seen on Canal+">Seen on Canal+</option>
+              <option value="Seen on Amazon">Seen on Amazon</option>
+              <option value="Seen on Apple">Seen on Apple</option>
+              <option value="Other">Other</option>
               <option value="up-next">Up Next (Want to See)</option>
             </select>
           </label>
           <label class="full">
             <span>Film Title *</span>
-            <input type="text" name="title" required placeholder="e.g. Nosferatu" />
+            <div style="display:flex;gap:0.5rem;">
+              <input type="text" name="title" id="modal-film-title" required placeholder="e.g. Nosferatu" />
+              <button type="button" class="btn btn-secondary" id="autofill-btn" style="white-space:nowrap;">🔍 Auto-Fill</button>
+            </div>
           </label>
           <label>
             <span>Year *</span>

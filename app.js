@@ -275,6 +275,11 @@ function render() {
         const markSeenBtn = isUpNext
           ? `<button type="button" class="mark-seen-btn" data-id="${escapeHtml(f.id)}">✓ Mark as Seen</button>`
           : '';
+        const platformBadge =
+          f.status && f.status !== 'seen' && f.status !== 'up-next'
+            ? `<span class="platform-pill">${escapeHtml(f.status)}</span>`
+            : '';
+        const deleteBtn = `<button type="button" class="delete-film-btn" data-id="${escapeHtml(f.id)}" title="Remove film">🗑</button>`;
         const imdbBadge = f.imdbRating ? `★ ${Number(f.imdbRating).toFixed(1)} IMDb` : 'IMDb —';
         const ourBadge = f.yourRating ? `♥ ${f.yourRating}/10 Ours` : 'Unrated';
         const posterUrl = f.poster || posterCache[f.id] || '';
@@ -319,7 +324,7 @@ function render() {
           <div class="card-body">
             <div class="card-meta">${f.year || '—'} • ${f.runtime ? `${f.runtime} min` : 'Runtime —'} • #${f.position}</div>
             <div class="card-director">Dir. ${escapeHtml(f.directors || 'Unknown')}</div>
-            <div class="genre-row">${genresHtml}</div>
+            <div class="genre-row">${platformBadge}${genresHtml}</div>
             <div class="dual-ratings">
               ${currentView !== 'phil' ? renderStarsHtml(f.id, 'sandra', f.sandraRating) : ''}
               ${currentView !== 'sandra' ? renderStarsHtml(f.id, 'phil', f.philRating) : ''}
@@ -341,6 +346,7 @@ function render() {
               <a class="link-btn" href="${getImdbUrl(f)}" target="_blank" rel="noopener noreferrer">IMDb</a>
               <a class="link-btn" href="${getTrailerUrl(f)}" target="_blank" rel="noopener noreferrer">▶ Trailer</a>
               <a class="link-btn" href="${getReviewsUrl(f)}" target="_blank" rel="noopener noreferrer">Reviews</a>
+              ${deleteBtn}
             </div>
           </div>
         </article>
@@ -368,6 +374,40 @@ closeModalBtn.addEventListener('click', closeModal);
 cancelModalBtn.addEventListener('click', closeModal);
 modal.addEventListener('click', (e) => {
   if (e.target === modal) closeModal();
+});
+
+document.getElementById('autofill-btn')?.addEventListener('click', async () => {
+  const titleInput = document.getElementById('modal-film-title');
+  const title = titleInput ? titleInput.value.trim() : '';
+  if (!title) {
+    alert('Please enter a film title first.');
+    return;
+  }
+  const btn = document.getElementById('autofill-btn');
+  btn.textContent = 'Searching...';
+  btn.disabled = true;
+  const apiKey = localStorage.getItem(OMDB_KEY_STORAGE) || 'e05b302a';
+  try {
+    const res = await fetch(`https://www.omdbapi.com/?t=${encodeURIComponent(title)}&apikey=${encodeURIComponent(apiKey)}`);
+    const data = await res.json();
+    if (data && data.Response === 'True') {
+      if (data.Title) addForm.elements.title.value = data.Title;
+      if (data.Year) addForm.elements.year.value = parseInt(data.Year, 10) || '';
+      if (data.Runtime && data.Runtime !== 'N/A') addForm.elements.runtime.value = parseInt(data.Runtime, 10) || '';
+      if (data.Director && data.Director !== 'N/A') addForm.elements.directors.value = data.Director;
+      if (data.Genre && data.Genre !== 'N/A') addForm.elements.genres.value = data.Genre;
+      if (data.imdbRating && data.imdbRating !== 'N/A') addForm.elements.imdbRating.value = data.imdbRating;
+      if (data.imdbID) addForm.elements.imdbUrl.value = `https://www.imdb.com/title/${data.imdbID}/`;
+      if (data.Poster && data.Poster !== 'N/A') addForm.elements.poster.value = data.Poster;
+    } else {
+      alert(`Could not find "${title}" on OMDb.`);
+    }
+  } catch (err) {
+    alert('Auto-fill failed. Check your connection.');
+  } finally {
+    btn.textContent = '🔍 Auto-Fill';
+    btn.disabled = false;
+  }
 });
 
 addForm.addEventListener('submit', async (e) => {
@@ -472,6 +512,19 @@ document.getElementById('poster-settings-btn')?.addEventListener('click', () => 
 });
 
 grid.addEventListener('click', (e) => {
+  const deleteBtn = e.target.closest('.delete-film-btn');
+  if (deleteBtn) {
+    const film = films.find((f) => f.id === deleteBtn.dataset.id);
+    if (film && confirm(`Remove "${film.title}" from the list?`)) {
+      films = films.filter((f) => f.id !== deleteBtn.dataset.id);
+      saveFilms(films);
+      populateGenres();
+      updateStats();
+      render();
+    }
+    return;
+  }
+
   const markSeenBtn = e.target.closest('.mark-seen-btn');
   if (markSeenBtn) {
     const film = films.find((f) => f.id === markSeenBtn.dataset.id);
