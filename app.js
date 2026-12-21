@@ -2,6 +2,11 @@ const STORAGE_KEY = 'sandra_phil_cinema_list_v1';
 const OMDB_KEY_STORAGE = 'sandra_phil_omdb_key';
 const POSTER_CACHE_STORAGE = 'sandra_phil_poster_cache_v1';
 const FIREBASE_URL_STORAGE = 'sandra_phil_firebase_url';
+const DEFAULT_FIREBASE_URL = 'https://bighotcinema-default-rtdb.europe-west1.firebasedatabase.app';
+
+function getFirebaseUrl() {
+  return (localStorage.getItem(FIREBASE_URL_STORAGE) || DEFAULT_FIREBASE_URL).replace(/\/$/, '');
+}
 
 function loadPosterCache() {
   try {
@@ -40,9 +45,9 @@ function saveFilms(films) {
   } catch (e) {
     console.warn('Could not save films:', e);
   }
-  const fbUrl = localStorage.getItem(FIREBASE_URL_STORAGE);
+  const fbUrl = getFirebaseUrl();
   if (fbUrl) {
-    fetch(`${fbUrl.replace(/\/$/, '')}/films.json`, {
+    fetch(`${fbUrl}/films.json`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(films)
@@ -51,10 +56,10 @@ function saveFilms(films) {
 }
 
 async function syncFromCloud() {
-  const fbUrl = localStorage.getItem(FIREBASE_URL_STORAGE);
+  const fbUrl = getFirebaseUrl();
   if (!fbUrl) return;
   try {
-    const res = await fetch(`${fbUrl.replace(/\/$/, '')}/films.json`);
+    const res = await fetch(`${fbUrl}/films.json`);
     const data = await res.json();
     if (Array.isArray(data) && data.length > 0) {
       films = data;
