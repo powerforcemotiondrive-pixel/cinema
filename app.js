@@ -51,7 +51,8 @@ const resultsMeta = document.getElementById('results-meta');
 
 const statTotal = document.getElementById('stat-total');
 const statAvgImdb = document.getElementById('stat-avg-imdb');
-const statAvgOurs = document.getElementById('stat-avg-ours');
+const statAvgSandra = document.getElementById('stat-avg-sandra');
+const statAvgPhil = document.getElementById('stat-avg-phil');
 const statHours = document.getElementById('stat-hours');
 
 function populateGenres() {
@@ -76,9 +77,14 @@ function updateStats() {
     ? (imdbNums.reduce((a, b) => a + b, 0) / imdbNums.length).toFixed(1)
     : '—';
 
-  const ourNums = films.map((f) => f.yourRating).filter((n) => typeof n === 'number' && !isNaN(n));
-  statAvgOurs.textContent = ourNums.length
-    ? (ourNums.reduce((a, b) => a + b, 0) / ourNums.length).toFixed(1)
+  const sandraNums = films.map((f) => f.sandraRating).filter((n) => typeof n === 'number' && !isNaN(n));
+  statAvgSandra.textContent = sandraNums.length
+    ? `${(sandraNums.reduce((a, b) => a + b, 0) / sandraNums.length).toFixed(1)}★`
+    : '—';
+
+  const philNums = films.map((f) => f.philRating).filter((n) => typeof n === 'number' && !isNaN(n));
+  statAvgPhil.textContent = philNums.length
+    ? `${(philNums.reduce((a, b) => a + b, 0) / philNums.length).toFixed(1)}★`
     : '—';
 
   const totalMins = films.reduce((sum, f) => sum + (Number(f.runtime) || 0), 0);
@@ -111,6 +117,24 @@ function escapeHtml(str) {
     .replace(/"/g, '&quot;');
 }
 
+function renderStarsHtml(filmId, person, value) {
+  const val = Number(value) || 0;
+  let stars = '';
+  for (let i = 1; i <= 5; i++) {
+    let fill = 0;
+    if (val >= i) fill = 100;
+    else if (val >= i - 0.5) fill = 50;
+    stars += `<span class="star-btn" data-id="${escapeHtml(filmId)}" data-person="${person}" data-star="${i}" role="button" aria-label="${person} ${i} stars">★<span class="star-fill" style="width:${fill}%">★</span></span>`;
+  }
+  return `
+    <div class="rating-row">
+      <span class="rating-name">${person === 'sandra' ? 'Sandra' : 'Phil'}</span>
+      <div class="star-group">${stars}</div>
+      <span class="rating-num">${val ? val.toFixed(1) : '—'}</span>
+    </div>
+  `;
+}
+
 function render() {
   const query = searchInput.value.trim().toLowerCase();
   const genre = genreFilter.value;
@@ -128,6 +152,10 @@ function render() {
     switch (sort) {
       case 'position-asc':
         return (a.position || 0) - (b.position || 0);
+      case 'sandra-desc':
+        return (b.sandraRating ?? -1) - (a.sandraRating ?? -1);
+      case 'phil-desc':
+        return (b.philRating ?? -1) - (a.philRating ?? -1);
       case 'ours-desc':
         return (b.yourRating ?? -1) - (a.yourRating ?? -1);
       case 'imdb-desc':
@@ -199,6 +227,10 @@ function render() {
             <div class="card-meta">${f.year || '—'} • ${f.runtime ? `${f.runtime} min` : 'Runtime —'} • #${f.position}</div>
             <div class="card-director">Dir. ${escapeHtml(f.directors || 'Unknown')}</div>
             <div class="genre-row">${genresHtml}</div>
+            <div class="dual-ratings">
+              ${renderStarsHtml(f.id, 'sandra', f.sandraRating)}
+              ${renderStarsHtml(f.id, 'phil', f.philRating)}
+            </div>
             ${notesHtml}
             <div class="card-links">
               <a class="link-btn" href="${getImdbUrl(f)}" target="_blank" rel="noopener noreferrer">IMDb</a>
@@ -263,7 +295,9 @@ addForm.addEventListener('submit', async (e) => {
     year: Number(data.get('year')) || new Date().getFullYear(),
     runtime: data.get('runtime') ? Number(data.get('runtime')) : null,
     imdbRating: data.get('imdbRating') ? Number(data.get('imdbRating')) : null,
-    yourRating: data.get('yourRating') ? Number(data.get('yourRating')) : null,
+    sandraRating: data.get('sandraRating') ? Number(data.get('sandraRating')) : null,
+    philRating: data.get('philRating') ? Number(data.get('philRating')) : null,
+    yourRating: null,
     genres: String(data.get('genres') || '')
       .split(',')
       .map((g) => g.trim())
@@ -328,6 +362,26 @@ document.getElementById('poster-settings-btn').addEventListener('click', () => {
   }
   localStorage.setItem(OMDB_KEY_STORAGE, trimmed);
   fetchMissingPosters(trimmed);
+});
+
+grid.addEventListener('click', (e) => {
+  const starBtn = e.target.closest('.star-btn');
+  if (!starBtn) return;
+  const filmId = starBtn.dataset.id;
+  const person = starBtn.dataset.person;
+  const starNum = Number(starBtn.dataset.star);
+  const rect = starBtn.getBoundingClientRect();
+  const isHalf = e.clientX - rect.left < rect.width / 2;
+  const newRating = isHalf ? starNum - 0.5 : starNum;
+
+  const film = films.find((f) => f.id === filmId);
+  if (!film) return;
+  const field = person === 'sandra' ? 'sandraRating' : 'philRating';
+  film[field] = film[field] === newRating ? null : newRating;
+
+  saveFilms(films);
+  updateStats();
+  render();
 });
 
 searchInput.addEventListener('input', render);
