@@ -1,0 +1,237 @@
+const STORAGE_KEY = 'sandra_phil_cinema_list_v1';
+
+function loadFilms() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+    }
+  } catch (e) {
+    console.warn('Could not load saved films:', e);
+  }
+  return INITIAL_FILMS;
+}
+
+function saveFilms(films) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(films));
+  } catch (e) {
+    console.warn('Could not save films:', e);
+  }
+}
+
+let films = loadFilms();
+
+const grid = document.getElementById('film-grid');
+const searchInput = document.getElementById('search-input');
+const genreFilter = document.getElementById('genre-filter');
+const sortSelect = document.getElementById('sort-select');
+const resultsMeta = document.getElementById('results-meta');
+
+const statTotal = document.getElementById('stat-total');
+const statAvgImdb = document.getElementById('stat-avg-imdb');
+const statAvgOurs = document.getElementById('stat-avg-ours');
+const statHours = document.getElementById('stat-hours');
+
+function populateGenres() {
+  const genres = new Set();
+  films.forEach((f) => (f.genres || []).forEach((g) => genres.add(g)));
+  const current = genreFilter.value;
+  genreFilter.innerHTML = '<option value="all">All Genres</option>';
+  [...genres].sort().forEach((g) => {
+    const opt = document.createElement('option');
+    opt.value = g;
+    opt.textContent = g;
+    genreFilter.appendChild(opt);
+  });
+  if ([...genres].includes(current)) genreFilter.value = current;
+}
+
+function updateStats() {
+  statTotal.textContent = films.length;
+
+  const imdbNums = films.map((f) => f.imdbRating).filter((n) => typeof n === 'number' && !isNaN(n));
+  statAvgImdb.textContent = imdbNums.length
+    ? (imdbNums.reduce((a, b) => a + b, 0) / imdbNums.length).toFixed(1)
+    : '—';
+
+  const ourNums = films.map((f) => f.yourRating).filter((n) => typeof n === 'number' && !isNaN(n));
+  statAvgOurs.textContent = ourNums.length
+    ? (ourNums.reduce((a, b) => a + b, 0) / ourNums.length).toFixed(1)
+    : '—';
+
+  const totalMins = films.reduce((sum, f) => sum + (Number(f.runtime) || 0), 0);
+  statHours.textContent = `${Math.round(totalMins / 60)}h`;
+}
+
+function getTrailerUrl(film) {
+  const q = encodeURIComponent(`${film.title} ${film.year || ''} official trailer`.trim());
+  return `https://www.youtube.com/results?search_query=${q}`;
+}
+
+function getReviewsUrl(film) {
+  if (film.id && film.id.startsWith('tt')) {
+    return `https://www.imdb.com/title/${film.id}/reviews/`;
+  }
+  return `https://letterboxd.com/search/${encodeURIComponent(film.title)}/`;
+}
+
+function getImdbUrl(film) {
+  if (film.url) return film.url;
+  if (film.id && film.id.startsWith('tt')) return `https://www.imdb.com/title/${film.id}/`;
+  return `https://www.imdb.com/find/?q=${encodeURIComponent(film.title)}`;
+}
+
+function escapeHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function render() {
+  const query = searchInput.value.trim().toLowerCase();
+  const genre = genreFilter.value;
+  const sort = sortSelect.value;
+
+  let filtered = films.filter((f) => {
+    const matchesGenre = genre === 'all' || (f.genres || []).includes(genre);
+    if (!matchesGenre) return false;
+    if (!query) return true;
+    const hay = `${f.title} ${f.originalTitle || ''} ${f.directors || ''} ${f.notes || ''} ${(f.genres || []).join(' ')}`.toLowerCase();
+    return hay.includes(query);
+  });
+
+  filtered.sort((a, b) => {
+    switch (sort) {
+      case 'position-asc':
+        return (a.position || 0) - (b.position || 0);
+      case 'ours-desc':
+        return (b.yourRating ?? -1) - (a.yourRating ?? -1);
+      case 'imdb-desc':
+        return (b.imdbRating ?? -1) - (a.imdbRating ?? -1);
+      case 'year-desc':
+        return (b.year || 0) - (a.year || 0);
+      case 'title-asc':
+        return a.title.localeCompare(b.title);
+      case 'position-desc':
+      default:
+        return (b.position || 0) - (a.position || 0);
+    }
+  });
+
+  resultsMeta.textContent = `Showing ${filtered.length} of ${films.length} films`;
+
+  grid.innerHTML = filtered
+    .map((f) => {
+      const imdbBadge = f.imdbRating ? `★ ${Number(f.imdbRating).toFixed(1)} IMDb` : 'IMDb —';
+      const ourBadge = f.yourRating ? `♥ ${f.yourRating}/10 Ours` : 'Unrated';
+      const posterImg = f.poster ? `<img src="${escapeHtml(f.poster)}" alt="${escapeHtml(f.title)} poster" loading="lazy" />` : '';
+      const genresHtml = (f.genres || [])
+        .slice(0, 4)
+        .map((g) => `<span class="genre-pill">${escapeHtml(g)}</span>`)
+        .join('');
+      const notesHtml = f.notes ? `<p class="card-notes">"${escapeHtml(f.notes)}"</p>` : '';
+
+      return `
+        <article class="film-card">
+          <div class="poster-wrap">
+            ${posterImg}
+            <div class="poster-overlay"></div>
+            <div class="poster-badges">
+              <span class="badge badge-imdb">${imdbBadge}</span>
+              <span class="badge badge-ours">${ourBadge}</span>
+            </div>
+            <h3 class="poster-fallback-title">${escapeHtml(f.title)}</h3>
+          </div>
+          <div class="card-body">
+            <div class="card-meta">${f.year || '—'} • ${f.runtime ? `${f.runtime} min` : 'Runtime —'} • #${f.position}</div>
+            <div class="card-director">Dir. ${escapeHtml(f.directors || 'Unknown')}</div>
+            <div class="genre-row">${genresHtml}</div>
+            ${notesHtml}
+            <div class="card-links">
+              <a class="link-btn" href="${getImdbUrl(f)}" target="_blank" rel="noopener noreferrer">IMDb</a>
+              <a class="link-btn" href="${getTrailerUrl(f)}" target="_blank" rel="noopener noreferrer">▶ Trailer</a>
+              <a class="link-btn" href="${getReviewsUrl(f)}" target="_blank" rel="noopener noreferrer">Reviews</a>
+            </div>
+          </div>
+        </article>
+      `;
+    })
+    .join('');
+}
+
+// Modal logic
+const modal = document.getElementById('add-modal');
+const openModalBtn = document.getElementById('open-add-modal');
+const closeModalBtn = document.getElementById('close-add-modal');
+const cancelModalBtn = document.getElementById('cancel-add-modal');
+const addForm = document.getElementById('add-film-form');
+
+function closeModal() {
+  modal.hidden = true;
+  addForm.reset();
+}
+
+openModalBtn.addEventListener('click', () => {
+  modal.hidden = false;
+});
+closeModalBtn.addEventListener('click', closeModal);
+cancelModalBtn.addEventListener('click', closeModal);
+modal.addEventListener('click', (e) => {
+  if (e.target === modal) closeModal();
+});
+
+addForm.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const data = new FormData(addForm);
+  const rawImdb = String(data.get('imdbUrl') || '').trim();
+  const ttMatch = rawImdb.match(/tt\d+/);
+  const id = ttMatch ? ttMatch[0] : `custom-${Date.now()}`;
+  const url = rawImdb.startsWith('http') ? rawImdb : ttMatch ? `https://www.imdb.com/title/${ttMatch[0]}/` : '';
+
+  const newFilm = {
+    position: films.length + 1,
+    id,
+    title: String(data.get('title')).trim(),
+    originalTitle: String(data.get('title')).trim(),
+    year: Number(data.get('year')) || new Date().getFullYear(),
+    runtime: data.get('runtime') ? Number(data.get('runtime')) : null,
+    imdbRating: data.get('imdbRating') ? Number(data.get('imdbRating')) : null,
+    yourRating: data.get('yourRating') ? Number(data.get('yourRating')) : null,
+    genres: String(data.get('genres') || '')
+      .split(',')
+      .map((g) => g.trim())
+      .filter(Boolean),
+    directors: String(data.get('directors') || '').trim(),
+    notes: String(data.get('notes') || '').trim(),
+    poster: String(data.get('poster') || '').trim(),
+    url
+  };
+
+  films.push(newFilm);
+  saveFilms(films);
+  populateGenres();
+  updateStats();
+  render();
+  closeModal();
+});
+
+document.getElementById('export-btn').addEventListener('click', () => {
+  const blob = new Blob([JSON.stringify(films, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'sandra-and-phil-cinema-list.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
+
+searchInput.addEventListener('input', render);
+genreFilter.addEventListener('change', render);
+sortSelect.addEventListener('change', render);
+
+populateGenres();
+updateStats();
+render();

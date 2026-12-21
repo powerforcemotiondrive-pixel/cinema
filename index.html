@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sandra and Phil's Big Hot Cinema List</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="cinema-glow" aria-hidden="true"></div>
+
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="hero-badge">EST. 2024 • THEATRICAL LOG</div>
+      <h1>Sandra and Phil's<br /><span class="accent">Big Hot Cinema List</span></h1>
+      <p class="subtitle">Every film we've seen together in the dark — rated, reviewed, and remembered.</p>
+
+      <div class="stats-bar" id="stats-bar">
+        <div class="stat">
+          <span class="stat-value" id="stat-total">0</span>
+          <span class="stat-label">Films Seen</span>
+        </div>
+        <div class="stat">
+          <span class="stat-value" id="stat-avg-imdb">—</span>
+          <span class="stat-label">Avg IMDb</span>
+        </div>
+        <div class="stat">
+          <span class="stat-value" id="stat-avg-ours">—</span>
+          <span class="stat-label">Our Avg</span>
+        </div>
+        <div class="stat">
+          <span class="stat-value" id="stat-hours">0h</span>
+          <span class="stat-label">In Theaters</span>
+        </div>
+      </div>
+
+      <div class="hero-actions">
+        <button class="btn btn-primary" id="open-add-modal">+ Log a New Film</button>
+        <button class="btn btn-secondary" id="export-btn">Export Log (JSON)</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="controls" aria-label="Filter and sort films">
+      <div class="search-wrap">
+        <input type="search" id="search-input" placeholder="Search title, director, genre, or notes..." autocomplete="off" />
+      </div>
+      <div class="select-wrap">
+        <select id="genre-filter" aria-label="Filter by genre">
+          <option value="all">All Genres</option>
+        </select>
+        <select id="sort-select" aria-label="Sort films">
+          <option value="position-desc">Newest Logged</option>
+          <option value="position-asc">Oldest Logged</option>
+          <option value="ours-desc">Our Rating (High → Low)</option>
+          <option value="imdb-desc">IMDb Rating (High → Low)</option>
+          <option value="year-desc">Release Year (Newest)</option>
+          <option value="title-asc">Title (A → Z)</option>
+        </select>
+      </div>
+    </section>
+
+    <div class="results-meta" id="results-meta"></div>
+
+    <section class="film-grid" id="film-grid" aria-live="polite"></section>
+  </main>
+
+  <!-- Add Film Modal -->
+  <div class="modal-backdrop" id="add-modal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-header">
+        <h2 id="modal-title">Log a Cinema Visit</h2>
+        <button class="icon-btn" id="close-add-modal" aria-label="Close modal">&times;</button>
+      </div>
+      <form id="add-film-form">
+        <div class="form-grid">
+          <label class="full">
+            <span>Film Title *</span>
+            <input type="text" name="title" required placeholder="e.g. Nosferatu" />
+          </label>
+          <label>
+            <span>Year *</span>
+            <input type="number" name="year" required min="1900" max="2035" value="2026" />
+          </label>
+          <label>
+            <span>Runtime (mins)</span>
+            <input type="number" name="runtime" min="1" max="500" placeholder="120" />
+          </label>
+          <label>
+            <span>Director(s)</span>
+            <input type="text" name="directors" placeholder="e.g. Robert Eggers" />
+          </label>
+          <label>
+            <span>Genres (comma-separated)</span>
+            <input type="text" name="genres" placeholder="Horror, Drama" />
+          </label>
+          <label>
+            <span>IMDb Rating (1–10)</span>
+            <input type="number" name="imdbRating" step="0.1" min="1" max="10" placeholder="7.5" />
+          </label>
+          <label>
+            <span>Our Rating (1–10)</span>
+            <input type="number" name="yourRating" step="1" min="1" max="10" placeholder="8" />
+          </label>
+          <label class="full">
+            <span>IMDb ID or URL (optional)</span>
+            <input type="text" name="imdbUrl" placeholder="tt5040012 or https://www.imdb.com/title/tt5040012/" />
+          </label>
+          <label class="full">
+            <span>Poster Thumbnail URL (optional)</span>
+            <input type="url" name="poster" placeholder="https://..." />
+          </label>
+          <label class="full">
+            <span>Notes / Review</span>
+            <textarea name="notes" rows="3" placeholder="What did we think?"></textarea>
+          </label>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" id="cancel-add-modal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Add to List</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <p>Sandra &amp; Phil's Big Hot Cinema List • Stored locally in your browser &amp; synced with your repo.</p>
+  </footer>
+
+  <script src="films.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
