@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>Sandra and Phil's Big Hot Cinema List</title>
+  <title>Sandra &amp; Phil's Big Hot Movie List</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
@@ -18,7 +18,7 @@
   <header class="hero">
     <div class="hero-inner">
       <div class="hero-badge">EST. 2024 • THEATRICAL LOG</div>
-      <h1>Sandra and Phil's<br /><span class="accent">Big Hot Cinema List</span></h1>
+      <h1>Sandra &amp; Phil's<br /><span class="accent">Big Hot Movie List</span></h1>
       <p class="subtitle">Every film we've seen together in the dark — rated, reviewed, and remembered.</p>
 
       <div class="stats-bar" id="stats-bar">
@@ -49,6 +49,11 @@
       </div>
 
       <div class="hero-actions">
+        <div class="view-switcher" role="group" aria-label="Select view">
+          <button type="button" class="view-btn active" data-view="both">Both</button>
+          <button type="button" class="view-btn" data-view="sandra">Sandra</button>
+          <button type="button" class="view-btn" data-view="phil">Phil</button>
+        </div>
         <button class="btn btn-primary" id="open-add-modal">+ Log a New Film</button>
       </div>
     </div>

@@ -27,6 +27,67 @@ body {
   overflow-x: hidden;
 }
 
+body.view-sandra {
+  --gold: #facc15;
+  --gold-soft: rgba(250, 204, 21, 0.16);
+  --crimson: #eab308;
+}
+
+body.view-sandra .cinema-glow {
+  background: radial-gradient(ellipse at 50% 0%, rgba(250, 204, 21, 0.24), rgba(234, 179, 8, 0.1) 45%, transparent 72%);
+}
+
+body.view-sandra h1 .accent {
+  background: linear-gradient(135deg, #fef08a 0%, #facc15 50%, #eab308 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+body.view-phil {
+  --gold: #4ade80;
+  --gold-soft: rgba(74, 222, 128, 0.16);
+  --crimson: #16a34a;
+}
+
+body.view-phil .cinema-glow {
+  background: radial-gradient(ellipse at 50% 0%, rgba(34, 197, 94, 0.24), rgba(74, 222, 128, 0.1) 45%, transparent 72%);
+}
+
+body.view-phil h1 .accent {
+  background: linear-gradient(135deg, #bbf7d0 0%, #4ade80 50%, #22c55e 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.view-switcher {
+  display: inline-flex;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.25rem;
+  gap: 0.25rem;
+}
+
+.view-btn {
+  background: transparent;
+  color: var(--muted);
+  border: none;
+  border-radius: 8px;
+  padding: 0.5rem 1rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.view-btn.active {
+  background: var(--gold-soft);
+  color: var(--gold);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
 .cinema-glow {
   position: fixed;
   inset: -20% -10% auto -10%;

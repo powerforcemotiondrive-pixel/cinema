@@ -76,6 +76,7 @@ async function syncFromCloud() {
 }
 
 let films = loadFilms();
+let currentView = 'both';
 
 const grid = document.getElementById('film-grid');
 const searchInput = document.getElementById('search-input');
@@ -309,8 +310,8 @@ function render() {
             <div class="card-director">Dir. ${escapeHtml(f.directors || 'Unknown')}</div>
             <div class="genre-row">${genresHtml}</div>
             <div class="dual-ratings">
-              ${renderStarsHtml(f.id, 'sandra', f.sandraRating)}
-              ${renderStarsHtml(f.id, 'phil', f.philRating)}
+              ${currentView !== 'phil' ? renderStarsHtml(f.id, 'sandra', f.sandraRating) : ''}
+              ${currentView !== 'sandra' ? renderStarsHtml(f.id, 'phil', f.philRating) : ''}
             </div>
             ${notesHtml}
             <div class="comments-section">
@@ -549,6 +550,17 @@ document.getElementById('sync-settings-btn')?.addEventListener('click', () => {
   }
   localStorage.setItem(FIREBASE_URL_STORAGE, trimmed);
   syncFromCloud().then(() => alert('Cloud Sync connected!'));
+});
+
+document.querySelectorAll('.view-btn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    currentView = btn.dataset.view;
+    document.querySelectorAll('.view-btn').forEach((b) => b.classList.toggle('active', b === btn));
+    document.body.classList.remove('view-sandra', 'view-phil');
+    if (currentView === 'sandra') document.body.classList.add('view-sandra');
+    if (currentView === 'phil') document.body.classList.add('view-phil');
+    render();
+  });
 });
 
 searchInput.addEventListener('input', render);
