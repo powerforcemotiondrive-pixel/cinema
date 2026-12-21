@@ -232,6 +232,27 @@ input:focus, select:focus, textarea:focus {
   box-shadow: 0 16px 36px rgba(0, 0, 0, 0.5);
 }
 
+.film-card.is-first-together {
+  border-color: rgba(245, 158, 11, 0.65);
+  box-shadow: 0 0 28px rgba(245, 158, 11, 0.16);
+}
+
+.film-card.is-milestone-100 {
+  border: 2px dashed rgba(225, 29, 72, 0.6);
+  background: linear-gradient(160deg, rgba(225, 29, 72, 0.12), var(--surface) 60%);
+}
+
+.milestone-banner {
+  background: linear-gradient(90deg, var(--gold), #fb7185);
+  color: #08080b;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-align: center;
+  padding: 0.35rem 0.75rem;
+}
+
 .poster-wrap {
   position: relative;
   height: 195px;

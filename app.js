@@ -124,19 +124,47 @@ function render() {
 
   resultsMeta.textContent = `Showing ${filtered.length} of ${films.length} films`;
 
-  grid.innerHTML = filtered
-    .map((f) => {
-      const imdbBadge = f.imdbRating ? `★ ${Number(f.imdbRating).toFixed(1)} IMDb` : 'IMDb —';
-      const ourBadge = f.yourRating ? `♥ ${f.yourRating}/10 Ours` : 'Unrated';
-      const posterImg = f.poster ? `<img src="${escapeHtml(f.poster)}" alt="${escapeHtml(f.title)} poster" loading="lazy" />` : '';
-      const genresHtml = (f.genres || [])
-        .slice(0, 4)
-        .map((g) => `<span class="genre-pill">${escapeHtml(g)}</span>`)
-        .join('');
-      const notesHtml = f.notes ? `<p class="card-notes">"${escapeHtml(f.notes)}"</p>` : '';
+  const milestoneCard =
+    films.length < 100 && !query && genre === 'all'
+      ? `
+        <article class="film-card is-milestone-100">
+          <div class="milestone-banner">★ Film #100 — Coming Soon ★</div>
+          <div class="poster-wrap">
+            <div class="poster-overlay"></div>
+            <div class="poster-badges">
+              <span class="badge badge-ours">#100</span>
+            </div>
+            <h3 class="poster-fallback-title">Our 100th Cinema Film</h3>
+          </div>
+          <div class="card-body">
+            <div class="card-meta">Currently at ${films.length} / 100 films</div>
+            <div class="card-notes">We're almost there! Log our 100th film together when we see it.</div>
+          </div>
+        </article>
+      `
+      : '';
 
-      return `
-        <article class="film-card">
+  grid.innerHTML =
+    milestoneCard +
+    filtered
+      .map((f) => {
+        const isFirstTogether = f.id === 'tt14230458';
+        const cardClass = isFirstTogether ? 'film-card is-first-together' : 'film-card';
+        const firstBanner = isFirstTogether
+          ? '<div class="milestone-banner">♥ First Film We Saw Together</div>'
+          : '';
+        const imdbBadge = f.imdbRating ? `★ ${Number(f.imdbRating).toFixed(1)} IMDb` : 'IMDb —';
+        const ourBadge = f.yourRating ? `♥ ${f.yourRating}/10 Ours` : 'Unrated';
+        const posterImg = f.poster ? `<img src="${escapeHtml(f.poster)}" alt="${escapeHtml(f.title)} poster" loading="lazy" />` : '';
+        const genresHtml = (f.genres || [])
+          .slice(0, 4)
+          .map((g) => `<span class="genre-pill">${escapeHtml(g)}</span>`)
+          .join('');
+        const notesHtml = f.notes ? `<p class="card-notes">"${escapeHtml(f.notes)}"</p>` : '';
+
+        return `
+        <article class="${cardClass}">
+          ${firstBanner}
           <div class="poster-wrap">
             ${posterImg}
             <div class="poster-overlay"></div>
