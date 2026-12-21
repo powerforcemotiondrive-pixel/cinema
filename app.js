@@ -258,6 +258,12 @@ function render() {
           .map((g) => `<span class="genre-pill">${escapeHtml(g)}</span>`)
           .join('');
         const notesHtml = f.notes ? `<p class="card-notes">"${escapeHtml(f.notes)}"</p>` : '';
+        const commentsHtml = (f.comments || [])
+          .map(
+            (c) =>
+              `<div class="comment-item"><span class="comment-author">${escapeHtml(c.author)}:</span>${escapeHtml(c.text)}</div>`
+          )
+          .join('');
 
         return `
         <article class="${cardClass}">
@@ -280,6 +286,17 @@ function render() {
               ${renderStarsHtml(f.id, 'phil', f.philRating)}
             </div>
             ${notesHtml}
+            <div class="comments-section">
+              ${commentsHtml ? `<div class="comment-list">${commentsHtml}</div>` : ''}
+              <form class="comment-form" data-id="${escapeHtml(f.id)}">
+                <select name="author" aria-label="Comment author">
+                  <option value="Sandra">Sandra</option>
+                  <option value="Phil">Phil</option>
+                </select>
+                <input type="text" name="text" placeholder="Add a comment..." required />
+                <button type="submit">Post</button>
+              </form>
+            </div>
             <div class="card-links">
               <a class="link-btn" href="${getImdbUrl(f)}" target="_blank" rel="noopener noreferrer">IMDb</a>
               <a class="link-btn" href="${getTrailerUrl(f)}" target="_blank" rel="noopener noreferrer">▶ Trailer</a>
@@ -429,6 +446,29 @@ grid.addEventListener('click', (e) => {
 
   saveFilms(films);
   updateStats();
+  render();
+});
+
+grid.addEventListener('submit', (e) => {
+  const form = e.target.closest('.comment-form');
+  if (!form) return;
+  e.preventDefault();
+  const filmId = form.dataset.id;
+  const film = films.find((f) => f.id === filmId);
+  if (!film) return;
+  const data = new FormData(form);
+  const text = String(data.get('text') || '').trim();
+  const author = String(data.get('author') || 'Phil');
+  if (!text) return;
+
+  if (!Array.isArray(film.comments)) film.comments = [];
+  film.comments.push({
+    author,
+    text,
+    date: new Date().toISOString().slice(0, 10)
+  });
+
+  saveFilms(films);
   render();
 });
 
