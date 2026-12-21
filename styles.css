@@ -350,6 +350,22 @@ input:focus, select:focus, textarea:focus {
   box-shadow: 0 0 28px rgba(236, 72, 153, 0.22);
 }
 
+.film-card.is-disliked {
+  border-color: rgba(239, 68, 68, 0.78);
+  box-shadow: 0 0 28px rgba(220, 38, 38, 0.24);
+}
+
+.disliked-banner {
+  background: linear-gradient(90deg, #dc2626, #ef4444);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-align: center;
+  padding: 0.35rem 0.75rem;
+}
+
 .loved-banner {
   background: linear-gradient(90deg, #ec4899, #f472b6);
   color: #fff;

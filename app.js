@@ -262,10 +262,12 @@ function render() {
         const isUpNext = f.status === 'up-next';
         const isFirstTogether = f.id === 'tt14230458';
         const isLoved = (Number(f.sandraRating) >= 4.5) || (Number(f.philRating) >= 4.5);
+        const isDisliked = (f.sandraRating > 0 && Number(f.sandraRating) <= 2) || (f.philRating > 0 && Number(f.philRating) <= 2);
         const cardClass = [
           'film-card',
           isFirstTogether ? 'is-first-together' : '',
-          isLoved ? 'is-loved' : ''
+          isLoved ? 'is-loved' : '',
+          isDisliked ? 'is-disliked' : ''
         ].filter(Boolean).join(' ');
         const upNextBanner = isUpNext ? '<div class="up-next-banner">★ Up Next — Want to See</div>' : '';
         const firstBanner = isFirstTogether
@@ -273,6 +275,9 @@ function render() {
           : '';
         const lovedBanner = isLoved
           ? '<div class="loved-banner">♥ Loved</div>'
+          : '';
+        const dislikedBanner = isDisliked
+          ? '<div class="disliked-banner">▼ Rated 2★ or Below</div>'
           : '';
         const markSeenBtn = isUpNext
           ? `<button type="button" class="mark-seen-btn" data-id="${escapeHtml(f.id)}">✓ Mark as Seen</button>`
@@ -314,6 +319,7 @@ function render() {
           ${upNextBanner}
           ${firstBanner}
           ${lovedBanner}
+          ${dislikedBanner}
           <div class="poster-wrap" style="background: ${fallback.bg}">
             <span class="poster-fallback-graphic" aria-hidden="true">${fallback.icon}</span>
             ${posterImg}
