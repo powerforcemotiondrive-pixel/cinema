@@ -197,6 +197,8 @@ function render() {
   const sort = sortSelect.value;
 
   let filtered = films.filter((f) => {
+    const owner = f.listOwner || 'both';
+    if (owner !== currentView) return false;
     const matchesGenre = genre === 'all' || (f.genres || []).includes(genre);
     if (!matchesGenre) return false;
     if (!query) return true;
@@ -229,7 +231,7 @@ function render() {
   resultsMeta.textContent = `Showing ${filtered.length} of ${films.length} films`;
 
   const milestoneCard =
-    films.length < 100 && !query && genre === 'all'
+    currentView === 'both' && films.filter((f) => (f.listOwner || 'both') === 'both').length < 100 && !query && genre === 'all'
       ? `
         <article class="film-card is-milestone-100">
           <div class="milestone-banner">★ Film #100 — Coming Soon ★</div>
@@ -382,6 +384,7 @@ addForm.addEventListener('submit', async (e) => {
 
   const newFilm = {
     position: films.length + 1,
+    listOwner: currentView,
     id,
     title: String(data.get('title')).trim(),
     originalTitle: String(data.get('title')).trim(),
