@@ -1898,5 +1898,24 @@ const INITIAL_FILMS = [
     "notes": "",
     "poster": "https://m.media-amazon.com/images/M/MV5BMWQyNTUwNGMtOWUwZi00ODdjLWE3MDQtYzc0NjYzNjk2YWY4XkEyXkFqcGc@._V1_QL75_UX380_CR0,8,380,562_.jpg",
     "url": "https://www.imdb.com/title/tt0115964/"
+  },
+  {
+    "position": 101,
+    "listOwner": "phil",
+    "status": "Seen on MUBI",
+    "id": "tt0064289",
+    "title": "The English Boy",
+    "originalTitle": "L'enfance nue",
+    "year": 1969,
+    "runtime": 83,
+    "imdbRating": 7.7,
+    "yourRating": null,
+    "genres": [
+      "Drama"
+    ],
+    "directors": "Alan Gibson",
+    "notes": "",
+    "poster": "",
+    "url": "https://www.imdb.com/title/tt0064289/"
   }
 ];
