@@ -287,6 +287,10 @@ function render() {
             ? `<span class="platform-pill">${escapeHtml(f.status)}</span>`
             : '';
         const deleteBtn = `<button type="button" class="delete-film-btn" data-id="${escapeHtml(f.id)}" title="Remove film">🗑</button>`;
+        const bothScores = [f.sandraRating, f.philRating].filter((n) => typeof n === 'number' && !isNaN(n));
+        const combinedScore = bothScores.length
+          ? `${(bothScores.reduce((a, b) => a + b, 0) / bothScores.length).toFixed(1)}★`
+          : '—';
         const imdbBadge = f.imdbRating ? `★ ${Number(f.imdbRating).toFixed(1)} IMDb` : 'IMDb —';
         const ourBadge = f.yourRating ? `♥ ${f.yourRating}/10 Ours` : 'Unrated';
         const posterUrl = f.poster || posterCache[f.id] || '';
@@ -320,6 +324,16 @@ function render() {
           ${firstBanner}
           ${lovedBanner}
           ${dislikedBanner}
+          <div class="mobile-summary">
+            <div class="mobile-summary-info">
+              <div class="mobile-summary-title">${escapeHtml(f.title)}</div>
+              <div class="mobile-summary-meta">${f.year || '—'} • ${escapeHtml(f.directors || 'Unknown')}</div>
+            </div>
+            <div class="mobile-summary-right">
+              <span class="mobile-combined-score">${combinedScore}</span>
+              <button type="button" class="mobile-expand-btn" aria-label="Expand film details">▾</button>
+            </div>
+          </div>
           <div class="poster-wrap" style="background: ${fallback.bg}">
             <span class="poster-fallback-graphic" aria-hidden="true">${fallback.icon}</span>
             ${posterImg}
@@ -520,6 +534,17 @@ document.getElementById('poster-settings-btn')?.addEventListener('click', () => 
 });
 
 grid.addEventListener('click', (e) => {
+  const mobileSummary = e.target.closest('.mobile-summary');
+  if (mobileSummary) {
+    const card = mobileSummary.closest('.film-card');
+    if (card) {
+      const expanded = card.classList.toggle('is-expanded');
+      const btn = card.querySelector('.mobile-expand-btn');
+      if (btn) btn.textContent = expanded ? '▴' : '▾';
+    }
+    return;
+  }
+
   const deleteBtn = e.target.closest('.delete-film-btn');
   if (deleteBtn) {
     const film = films.find((f) => f.id === deleteBtn.dataset.id);
