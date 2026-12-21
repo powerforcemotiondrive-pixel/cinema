@@ -256,12 +256,16 @@ input:focus, select:focus, textarea:focus {
 .poster-wrap {
   position: relative;
   height: 195px;
-  background: linear-gradient(145deg, #181822, #0d0d12);
+  background: linear-gradient(145deg, #1e3a8a, #3b82f6);
   display: flex;
   align-items: flex-end;
   padding: 1rem;
   overflow: hidden;
   border-bottom: 1px solid var(--border);
+}
+
+.poster-wrap:not(:has(img)) .poster-overlay {
+  background: linear-gradient(to top, rgba(15, 23, 42, 0.55) 0%, transparent 70%);
 }
 
 .poster-wrap img {
