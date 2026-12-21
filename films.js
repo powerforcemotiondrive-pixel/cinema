@@ -1903,19 +1903,19 @@ const INITIAL_FILMS = [
     "position": 101,
     "listOwner": "phil",
     "status": "Seen on MUBI",
-    "id": "tt0064289",
-    "title": "The English Boy",
+    "id": "tt0065695",
+    "title": "Naked Childhood",
     "originalTitle": "L'enfance nue",
-    "year": 1969,
+    "year": 1968,
     "runtime": 83,
-    "imdbRating": 7.7,
+    "imdbRating": 7.4,
     "yourRating": null,
     "genres": [
       "Drama"
     ],
-    "directors": "Alan Gibson",
+    "directors": "Maurice Pialat",
     "notes": "",
-    "poster": "",
-    "url": "https://www.imdb.com/title/tt0064289/"
+    "poster": "https://m.media-amazon.com/images/M/MV5BOGQ0NDk3OTUtYTA4ZC00NjY2LWEwYjYtNDYwMzJjOTQ4M2FlXkEyXkFqcGdeQXVyMjQzMzQzODY@._V1_SX300.jpg",
+    "url": "https://www.imdb.com/title/tt0065695/"
   }
 ];
