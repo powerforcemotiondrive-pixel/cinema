@@ -83,9 +83,20 @@
       </div>
     </section>
 
+    <div class="quick-filters" id="quick-filters" role="group" aria-label="Quick filters">
+      <button type="button" class="qf-btn active" data-qf="up-next">Up Next ★</button>
+      <button type="button" class="qf-btn" data-qf="all">All Seen</button>
+      <button type="button" class="qf-btn" data-qf="loved">Loved ♥</button>
+      <button type="button" class="qf-btn" data-qf="cinema">Cinema</button>
+      <button type="button" class="qf-btn" data-qf="mubi">MUBI</button>
+    </div>
+
     <div class="results-meta" id="results-meta"></div>
 
     <section class="film-grid" id="film-grid" aria-live="polite"></section>
+    <div class="load-more-wrap" id="load-more-wrap" hidden>
+      <button type="button" class="btn btn-secondary" id="load-more-btn">Show 20 More</button>
+    </div>
   </main>
 
   <!-- Add Film Modal -->

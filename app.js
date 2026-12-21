@@ -77,6 +77,8 @@ async function syncFromCloud() {
 
 let films = loadFilms();
 let currentView = 'both';
+let currentQuickFilter = 'up-next';
+let visibleLimit = 20;
 
 const grid = document.getElementById('film-grid');
 const searchInput = document.getElementById('search-input');
@@ -200,6 +202,14 @@ function render() {
   let filtered = films.filter((f) => {
     const owner = f.listOwner || 'both';
     if (owner !== currentView) return false;
+    if (currentView === 'both' && f.status && f.status !== 'seen' && f.status !== 'up-next' && f.status !== 'Seen at the Cinema') {
+      return false;
+    }
+    if (currentQuickFilter === 'up-next' && f.status !== 'up-next') return false;
+    if (currentQuickFilter === 'all' && f.status === 'up-next') return false;
+    if (currentQuickFilter === 'loved' && !((Number(f.sandraRating) >= 4.5) || (Number(f.philRating) >= 4.5))) return false;
+    if (currentQuickFilter === 'cinema' && f.status !== 'seen' && f.status !== 'Seen at the Cinema' && f.status) return false;
+    if (currentQuickFilter === 'mubi' && f.status !== 'Seen on MUBI') return false;
     const matchesGenre = genre === 'all' || (f.genres || []).includes(genre);
     if (!matchesGenre) return false;
     if (!query) return true;
@@ -233,7 +243,14 @@ function render() {
   });
 
   const viewTotal = films.filter((f) => (f.listOwner || 'both') === currentView).length;
-  resultsMeta.textContent = `Showing ${filtered.length} of ${viewTotal} films`;
+  const totalFiltered = filtered.length;
+  const displayList = currentQuickFilter === 'up-next' ? filtered : filtered.slice(0, visibleLimit);
+  resultsMeta.textContent = `Showing ${displayList.length} of ${totalFiltered} films (${viewTotal} total in list)`;
+
+  const loadMoreWrap = document.getElementById('load-more-wrap');
+  if (loadMoreWrap) {
+    loadMoreWrap.hidden = currentQuickFilter === 'up-next' || displayList.length >= totalFiltered;
+  }
 
   const milestoneCard =
     currentView === 'both' && films.filter((f) => (f.listOwner || 'both') === 'both').length < 100 && !query && genre === 'all'
@@ -257,7 +274,7 @@ function render() {
 
   grid.innerHTML =
     milestoneCard +
-    filtered
+    displayList
       .map((f) => {
         const isUpNext = f.status === 'up-next';
         const isFirstTogether = f.id === 'tt14230458';
@@ -265,6 +282,7 @@ function render() {
         const isDisliked = (f.sandraRating > 0 && Number(f.sandraRating) <= 2) || (f.philRating > 0 && Number(f.philRating) <= 2);
         const cardClass = [
           'film-card',
+          isUpNext ? 'is-expanded' : '',
           isFirstTogether ? 'is-first-together' : '',
           isLoved ? 'is-loved' : '',
           isDisliked ? 'is-disliked' : ''
@@ -662,6 +680,20 @@ document.getElementById('sync-settings-btn')?.addEventListener('click', () => {
   }
   localStorage.setItem(FIREBASE_URL_STORAGE, trimmed);
   syncFromCloud().then(() => alert('Cloud Sync connected!'));
+});
+
+document.querySelectorAll('.qf-btn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    currentQuickFilter = btn.dataset.qf;
+    visibleLimit = 20;
+    document.querySelectorAll('.qf-btn').forEach((b) => b.classList.toggle('active', b === btn));
+    render();
+  });
+});
+
+document.getElementById('load-more-btn')?.addEventListener('click', () => {
+  visibleLimit += 20;
+  render();
 });
 
 document.querySelectorAll('.view-btn').forEach((btn) => {
