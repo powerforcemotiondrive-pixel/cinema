@@ -149,24 +149,19 @@ function getImdbUrl(film) {
   return `https://www.imdb.com/find/?q=${encodeURIComponent(film.title)}`;
 }
 
-const FALLBACK_THEMES = [
-  { bg: 'linear-gradient(145deg, #1e3a8a, #38bdf8)', icon: '☀️' },
-  { bg: 'linear-gradient(145deg, #065f46, #34d399)', icon: '🌲' },
-  { bg: 'linear-gradient(145deg, #5b21b6, #a78bfa)', icon: '🦉' },
-  { bg: 'linear-gradient(145deg, #9d174d, #f472b6)', icon: '🦋' },
-  { bg: 'linear-gradient(145deg, #155e75, #22d3ee)', icon: '🐋' },
-  { bg: 'linear-gradient(145deg, #9a3412, #fb923c)', icon: '🦊' },
-  { bg: 'linear-gradient(145deg, #3730a3, #818cf8)', icon: '🌙' },
-  { bg: 'linear-gradient(145deg, #115e59, #2dd4bf)', icon: '⛰️' },
-  { bg: 'linear-gradient(145deg, #854d0e, #facc15)', icon: '🌻' },
-  { bg: 'linear-gradient(145deg, #1e40af, #60a5fa)', icon: '🌊' },
-  { bg: 'linear-gradient(145deg, #6b21a8, #e879f9)', icon: '🐺' },
-  { bg: 'linear-gradient(145deg, #0f766e, #5eead4)', icon: '🌿' }
+const FALLBACK_ICONS = [
+  '☀️', '🌲', '🦉', '🦋', '🐋', '🦊', '🌙', '⛰️', '🌻', '🌊',
+  '🐺', '🌿', '🦅', '🌸', '🔥', '❄️', '🌵', '🐢', '🦚', '🍂',
+  '⭐', '🐬', '🦌', '🍄', '🌈', '🐝', '🦢', '🌴', '⚡', '🐉'
 ];
 
 function getFallbackTheme(film) {
-  const idx = Math.abs((film.position || 0) * 7 + (film.title ? film.title.charCodeAt(0) : 0)) % FALLBACK_THEMES.length;
-  return FALLBACK_THEMES[idx];
+  const pos = Number(film.position) || 1;
+  const hue1 = Math.round((pos * 137.508) % 360);
+  const hue2 = (hue1 + 42) % 360;
+  const bg = `linear-gradient(145deg, hsl(${hue1}, 65%, 32%), hsl(${hue2}, 75%, 52%))`;
+  const icon = FALLBACK_ICONS[(pos - 1) % FALLBACK_ICONS.length];
+  return { bg, icon };
 }
 
 function escapeHtml(str) {
