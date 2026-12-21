@@ -28,34 +28,40 @@ body {
 }
 
 body.view-sandra {
-  --gold: #facc15;
-  --gold-soft: rgba(250, 204, 21, 0.16);
-  --crimson: #eab308;
+  --bg: #0c0a06;
+  --surface: #18140d;
+  --surface-hover: #211c12;
+  --gold: #fbbf24;
+  --gold-soft: rgba(251, 191, 36, 0.16);
+  --crimson: #d97706;
 }
 
 body.view-sandra .cinema-glow {
-  background: radial-gradient(ellipse at 50% 0%, rgba(250, 204, 21, 0.24), rgba(234, 179, 8, 0.1) 45%, transparent 72%);
+  background: radial-gradient(ellipse at 50% 0%, rgba(217, 119, 6, 0.24), rgba(251, 191, 36, 0.1) 45%, transparent 72%);
 }
 
 body.view-sandra h1 .accent {
-  background: linear-gradient(135deg, #fef08a 0%, #facc15 50%, #eab308 100%);
+  background: linear-gradient(135deg, #fef08a 0%, #fbbf24 50%, #d97706 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
 body.view-phil {
-  --gold: #4ade80;
-  --gold-soft: rgba(74, 222, 128, 0.16);
-  --crimson: #16a34a;
+  --bg: #050f0b;
+  --surface: #0c1d16;
+  --surface-hover: #122920;
+  --gold: #34d399;
+  --gold-soft: rgba(52, 211, 153, 0.16);
+  --crimson: #059669;
 }
 
 body.view-phil .cinema-glow {
-  background: radial-gradient(ellipse at 50% 0%, rgba(34, 197, 94, 0.24), rgba(74, 222, 128, 0.1) 45%, transparent 72%);
+  background: radial-gradient(ellipse at 50% 0%, rgba(5, 150, 105, 0.24), rgba(52, 211, 153, 0.1) 45%, transparent 72%);
 }
 
 body.view-phil h1 .accent {
-  background: linear-gradient(135deg, #bbf7d0 0%, #4ade80 50%, #22c55e 100%);
+  background: linear-gradient(135deg, #a7f3d0 0%, #34d399 50%, #059669 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -86,9 +92,9 @@ body.view-phil h1 .accent {
 }
 
 .view-btn.active {
-  background: var(--gold-soft);
-  color: var(--gold);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: var(--gold);
+  color: #060b19;
+  font-weight: 700;
 }
 
 .cinema-glow {
@@ -243,9 +249,10 @@ h1 .accent {
 }
 
 .btn-primary {
-  background: linear-gradient(135deg, var(--crimson), #be123c);
-  color: #fff;
-  box-shadow: 0 8px 24px rgba(225, 29, 72, 0.28);
+  background: linear-gradient(135deg, var(--gold), var(--crimson));
+  color: #060b19;
+  font-weight: 700;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
 }
 
 .btn-primary:hover {
