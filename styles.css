@@ -893,6 +893,7 @@ input:focus, select:focus, textarea:focus {
 @media (max-width: 640px) {
   .quick-filters {
     display: flex;
+    justify-content: space-between;
   }
   .load-more-wrap:not([hidden]) {
     display: block;
@@ -1020,6 +1021,7 @@ input:focus, select:focus, textarea:focus {
 @media (max-width: 640px) {
   .quick-filters {
     display: flex;
+    justify-content: space-between;
   }
   .load-more-wrap:not([hidden]) {
     display: block;
