@@ -233,13 +233,27 @@ modal.addEventListener('click', (e) => {
   if (e.target === modal) closeModal();
 });
 
-addForm.addEventListener('submit', (e) => {
+addForm.addEventListener('submit', async (e) => {
   e.preventDefault();
   const data = new FormData(addForm);
   const rawImdb = String(data.get('imdbUrl') || '').trim();
   const ttMatch = rawImdb.match(/tt\d+/);
   const id = ttMatch ? ttMatch[0] : `custom-${Date.now()}`;
   const url = rawImdb.startsWith('http') ? rawImdb : ttMatch ? `https://www.imdb.com/title/${ttMatch[0]}/` : '';
+
+  let poster = String(data.get('poster') || '').trim();
+  if (!poster && id.startsWith('tt')) {
+    const apiKey = localStorage.getItem(OMDB_KEY_STORAGE) || 'e05b302a';
+    try {
+      const res = await fetch(`https://www.omdbapi.com/?i=${encodeURIComponent(id)}&apikey=${encodeURIComponent(apiKey)}`);
+      const omdb = await res.json();
+      if (omdb && omdb.Poster && omdb.Poster !== 'N/A') {
+        poster = omdb.Poster;
+      }
+    } catch (err) {
+      console.warn('Auto poster fetch failed:', err);
+    }
+  }
 
   const newFilm = {
     position: films.length + 1,
@@ -256,7 +270,7 @@ addForm.addEventListener('submit', (e) => {
       .filter(Boolean),
     directors: String(data.get('directors') || '').trim(),
     notes: String(data.get('notes') || '').trim(),
-    poster: String(data.get('poster') || '').trim(),
+    poster,
     url
   };
 
