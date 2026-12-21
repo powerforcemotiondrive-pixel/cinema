@@ -1879,5 +1879,24 @@ const INITIAL_FILMS = [
     "notes": "",
     "url": "https://www.imdb.com/title/tt38991615/",
     "poster": "https://m.media-amazon.com/images/M/MV5BZmQ4MzAzNjItNmE0OC00ZjAxLWJhNzEtNDhiOWFhMDRhOWI4XkEyXkFqcGc@._V1_QL75_UY562_CR162,0,380,562_.jpg"
+  },
+  {
+    "position": 100,
+    "listOwner": "phil",
+    "status": "Seen on MUBI",
+    "id": "tt0115964",
+    "title": "Crash",
+    "originalTitle": "Crash",
+    "year": 1996,
+    "runtime": 100,
+    "imdbRating": 6.4,
+    "yourRating": null,
+    "genres": [
+      "Drama"
+    ],
+    "directors": "David Cronenberg",
+    "notes": "",
+    "poster": "https://m.media-amazon.com/images/M/MV5BMWQyNTUwNGMtOWUwZi00ODdjLWE3MDQtYzc0NjYzNjk2YWY4XkEyXkFqcGc@._V1_QL75_UX380_CR0,8,380,562_.jpg",
+    "url": "https://www.imdb.com/title/tt0115964/"
   }
 ];
