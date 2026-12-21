@@ -1,6 +1,7 @@
 const STORAGE_KEY = 'sandra_phil_cinema_list_v1';
 const OMDB_KEY_STORAGE = 'sandra_phil_omdb_key';
 const POSTER_CACHE_STORAGE = 'sandra_phil_poster_cache_v1';
+const FIREBASE_URL_STORAGE = 'sandra_phil_firebase_url';
 
 function loadPosterCache() {
   try {
@@ -38,6 +39,34 @@ function saveFilms(films) {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(films));
   } catch (e) {
     console.warn('Could not save films:', e);
+  }
+  const fbUrl = localStorage.getItem(FIREBASE_URL_STORAGE);
+  if (fbUrl) {
+    fetch(`${fbUrl.replace(/\/$/, '')}/films.json`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(films)
+    }).catch((err) => console.warn('Cloud sync save failed:', err));
+  }
+}
+
+async function syncFromCloud() {
+  const fbUrl = localStorage.getItem(FIREBASE_URL_STORAGE);
+  if (!fbUrl) return;
+  try {
+    const res = await fetch(`${fbUrl.replace(/\/$/, '')}/films.json`);
+    const data = await res.json();
+    if (Array.isArray(data) && data.length > 0) {
+      films = data;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(films));
+      populateGenres();
+      updateStats();
+      render();
+    } else if (data === null) {
+      saveFilms(films);
+    }
+  } catch (err) {
+    console.warn('Cloud sync load failed:', err);
   }
 }
 
@@ -398,6 +427,22 @@ grid.addEventListener('click', (e) => {
   render();
 });
 
+document.getElementById('sync-settings-btn').addEventListener('click', () => {
+  const current = localStorage.getItem(FIREBASE_URL_STORAGE) || '';
+  const url = prompt(
+    'Enter your Firebase Realtime Database URL (e.g. https://your-app-default-rtdb.firebaseio.com) to sync ratings & films between Sandra and Phil:',
+    current
+  );
+  if (url === null) return;
+  const trimmed = url.trim().replace(/\/$/, '');
+  if (!trimmed) {
+    localStorage.removeItem(FIREBASE_URL_STORAGE);
+    return;
+  }
+  localStorage.setItem(FIREBASE_URL_STORAGE, trimmed);
+  syncFromCloud().then(() => alert('Cloud Sync connected!'));
+});
+
 searchInput.addEventListener('input', render);
 genreFilter.addEventListener('change', render);
 sortSelect.addEventListener('change', render);
@@ -405,3 +450,4 @@ sortSelect.addEventListener('change', render);
 populateGenres();
 updateStats();
 render();
+syncFromCloud();
