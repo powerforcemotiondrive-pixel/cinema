@@ -396,8 +396,13 @@ function render() {
           </div>
         </article>
       `;
-    })
-    .join('');
+  };
+
+  if (upNextGrid) {
+    upNextGrid.hidden = upNextItems.length === 0;
+    upNextGrid.innerHTML = upNextItems.map(renderCard).join('');
+  }
+  grid.innerHTML = milestoneCard + regularItems.map(renderCard).join('');
 }
 
 // Modal logic
