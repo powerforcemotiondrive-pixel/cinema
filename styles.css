@@ -467,6 +467,30 @@ input:focus, select:focus, textarea:focus {
   border-radius: 6px;
   padding: 0.35rem 0.55rem;
   color: #e2e8f0;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.4rem;
+}
+
+.comment-actions {
+  display: inline-flex;
+  gap: 0.25rem;
+  flex-shrink: 0;
+}
+
+.comment-action-btn {
+  background: none;
+  border: none;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 0.75rem;
+  padding: 0 0.2rem;
+  line-height: 1.2;
+}
+
+.comment-action-btn:hover {
+  color: var(--gold);
 }
 
 .comment-author {

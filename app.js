@@ -260,8 +260,14 @@ function render() {
         const notesHtml = f.notes ? `<p class="card-notes">"${escapeHtml(f.notes)}"</p>` : '';
         const commentsHtml = (f.comments || [])
           .map(
-            (c) =>
-              `<div class="comment-item"><span class="comment-author">${escapeHtml(c.author)}:</span>${escapeHtml(c.text)}</div>`
+            (c, idx) =>
+              `<div class="comment-item">
+                <div><span class="comment-author">${escapeHtml(c.author)}:</span>${escapeHtml(c.text)}</div>
+                <div class="comment-actions">
+                  <button type="button" class="comment-action-btn" data-action="edit" data-id="${escapeHtml(f.id)}" data-idx="${idx}" title="Edit comment">✎</button>
+                  <button type="button" class="comment-action-btn" data-action="delete" data-id="${escapeHtml(f.id)}" data-idx="${idx}" title="Delete comment">&times;</button>
+                </div>
+              </div>`
           )
           .join('');
 
@@ -430,6 +436,30 @@ document.getElementById('poster-settings-btn')?.addEventListener('click', () => 
 });
 
 grid.addEventListener('click', (e) => {
+  const commentBtn = e.target.closest('.comment-action-btn');
+  if (commentBtn) {
+    const filmId = commentBtn.dataset.id;
+    const idx = Number(commentBtn.dataset.idx);
+    const action = commentBtn.dataset.action;
+    const film = films.find((f) => f.id === filmId);
+    if (!film || !Array.isArray(film.comments) || !film.comments[idx]) return;
+
+    if (action === 'delete') {
+      film.comments.splice(idx, 1);
+      saveFilms(films);
+      render();
+    } else if (action === 'edit') {
+      const updated = prompt('Edit comment:', film.comments[idx].text);
+      if (updated === null) return;
+      const trimmed = updated.trim();
+      if (!trimmed) return;
+      film.comments[idx].text = trimmed;
+      saveFilms(films);
+      render();
+    }
+    return;
+  }
+
   const starBtn = e.target.closest('.star-btn');
   if (!starBtn) return;
   const filmId = starBtn.dataset.id;
