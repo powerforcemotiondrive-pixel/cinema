@@ -1409,3 +1409,13 @@ body.dark-mode {
     flex: 0 0 auto !important;
   }
 }
+
+.film-card.is-loved {
+  border-color: var(--gold) !important;
+  box-shadow: 0 4px 20px var(--gold-soft) !important;
+}
+
+.loved-banner {
+  background: linear-gradient(90deg, var(--gold), var(--crimson)) !important;
+  color: #ffffff !important;
+}
