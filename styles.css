@@ -1364,3 +1364,10 @@ body.dark-mode .film-strip-frame {
   background: var(--surface);
   border-color: rgba(255, 255, 255, 0.12);
 }
+
+@media (min-width: 641px) {
+  .film-card .poster-wrap,
+  .film-card .card-body {
+    display: flex !important;
+  }
+}
