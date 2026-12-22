@@ -713,6 +713,9 @@ document.querySelectorAll('.view-btn').forEach((btn) => {
     document.body.classList.remove('view-sandra', 'view-phil');
     if (currentView === 'sandra') document.body.classList.add('view-sandra');
     if (currentView === 'phil') document.body.classList.add('view-phil');
+    currentQuickFilter = currentView === 'both' ? 'up-next' : 'all';
+    visibleLimit = 20;
+    document.querySelectorAll('.qf-btn').forEach((b) => b.classList.toggle('active', b.dataset.qf === currentQuickFilter));
     updateStats();
     render();
   });
