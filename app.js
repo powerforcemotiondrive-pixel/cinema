@@ -64,25 +64,7 @@ async function syncFromCloud() {
     if (Array.isArray(data) && data.length > 0) {
       films = data;
       localStorage.setItem(STORAGE_KEY, JSON.stringify(films));
-      const THEME_STORAGE = 'sandra_phil_theme_mode';
-const themeToggleBtn = document.getElementById('theme-toggle-btn');
-
-function applyTheme(isDark) {
-  document.body.classList.toggle('dark-mode', isDark);
-  if (themeToggleBtn) {
-    themeToggleBtn.textContent = isDark ? '☀️ Light' : '🌙 Dark';
-  }
-}
-
-applyTheme(localStorage.getItem(THEME_STORAGE) === 'dark');
-
-themeToggleBtn?.addEventListener('click', () => {
-  const nextDark = !document.body.classList.contains('dark-mode');
-  localStorage.setItem(THEME_STORAGE, nextDark ? 'dark' : 'light');
-  applyTheme(nextDark);
-});
-
-populateGenres();
+      populateGenres();
       updateStats();
       render();
     } else if (data === null) {
@@ -525,25 +507,7 @@ addForm.addEventListener('submit', async (e) => {
 
   films.push(newFilm);
   saveFilms(films);
-  const THEME_STORAGE = 'sandra_phil_theme_mode';
-const themeToggleBtn = document.getElementById('theme-toggle-btn');
-
-function applyTheme(isDark) {
-  document.body.classList.toggle('dark-mode', isDark);
-  if (themeToggleBtn) {
-    themeToggleBtn.textContent = isDark ? '☀️ Light' : '🌙 Dark';
-  }
-}
-
-applyTheme(localStorage.getItem(THEME_STORAGE) === 'dark');
-
-themeToggleBtn?.addEventListener('click', () => {
-  const nextDark = !document.body.classList.contains('dark-mode');
-  localStorage.setItem(THEME_STORAGE, nextDark ? 'dark' : 'light');
-  applyTheme(nextDark);
-});
-
-populateGenres();
+  populateGenres();
   updateStats();
   render();
   closeModal();
@@ -615,25 +579,7 @@ grid.addEventListener('click', (e) => {
     if (film && confirm(`Remove "${film.title}" from the list?`)) {
       films = films.filter((f) => f.id !== deleteBtn.dataset.id);
       saveFilms(films);
-      const THEME_STORAGE = 'sandra_phil_theme_mode';
-const themeToggleBtn = document.getElementById('theme-toggle-btn');
-
-function applyTheme(isDark) {
-  document.body.classList.toggle('dark-mode', isDark);
-  if (themeToggleBtn) {
-    themeToggleBtn.textContent = isDark ? '☀️ Light' : '🌙 Dark';
-  }
-}
-
-applyTheme(localStorage.getItem(THEME_STORAGE) === 'dark');
-
-themeToggleBtn?.addEventListener('click', () => {
-  const nextDark = !document.body.classList.contains('dark-mode');
-  localStorage.setItem(THEME_STORAGE, nextDark ? 'dark' : 'light');
-  applyTheme(nextDark);
-});
-
-populateGenres();
+      populateGenres();
       updateStats();
       render();
     }
