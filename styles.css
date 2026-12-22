@@ -1376,3 +1376,36 @@ body.dark-mode {
   background-color: var(--bg) !important;
   color: var(--text) !important;
 }
+
+@media (min-width: 641px) {
+  .stats-bar {
+    grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+    max-width: 900px;
+  }
+  .hero-actions {
+    flex-direction: row !important;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: nowrap;
+  }
+  .hero-actions .btn {
+    width: auto !important;
+  }
+  .view-switcher {
+    width: 280px;
+    flex-shrink: 0;
+  }
+  .controls {
+    flex-wrap: nowrap !important;
+    align-items: center;
+  }
+  .select-wrap {
+    width: auto !important;
+    flex-wrap: nowrap !important;
+  }
+  .select-wrap select {
+    width: auto !important;
+    min-width: 165px;
+    flex: 0 0 auto !important;
+  }
+}
