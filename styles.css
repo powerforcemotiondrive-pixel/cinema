@@ -1419,3 +1419,7 @@ body.dark-mode {
   background: linear-gradient(90deg, var(--gold), var(--crimson)) !important;
   color: #ffffff !important;
 }
+
+.up-next-banner {
+  color: #ffffff !important;
+}
