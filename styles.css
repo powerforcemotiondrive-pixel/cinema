@@ -1266,3 +1266,101 @@ body.view-phil h1 .accent {
   background: linear-gradient(90deg, #0284c7, #2563eb);
   color: #ffffff;
 }
+
+/* 3 Colour Profiles + Light / Dark Mode Toggle */
+body.view-sandra {
+  --bg: #fff5f7;
+  --surface: #ffffff;
+  --surface-hover: #ffe4e6;
+  --gold: #e11d48;
+  --gold-soft: rgba(225, 29, 72, 0.12);
+  --crimson: #be185d;
+}
+body.view-sandra .cinema-glow {
+  background: radial-gradient(ellipse at 50% 0%, rgba(225, 29, 72, 0.12), rgba(190, 24, 93, 0.05) 45%, transparent 72%);
+}
+body.view-sandra h1 .accent {
+  background: linear-gradient(135deg, #e11d48 0%, #be185d 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+body.view-phil {
+  --bg: #f0fdf4;
+  --surface: #ffffff;
+  --surface-hover: #dcfce7;
+  --gold: #059669;
+  --gold-soft: rgba(5, 150, 105, 0.12);
+  --crimson: #0d9488;
+}
+body.view-phil .cinema-glow {
+  background: radial-gradient(ellipse at 50% 0%, rgba(5, 150, 105, 0.12), rgba(13, 148, 136, 0.05) 45%, transparent 72%);
+}
+body.view-phil h1 .accent {
+  background: linear-gradient(135deg, #059669 0%, #0d9488 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Dark Mode Overrides */
+body.dark-mode {
+  --bg: #060b19;
+  --surface: #0d162c;
+  --surface-hover: #152242;
+  --border: rgba(148, 163, 184, 0.16);
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+  --gold: #38bdf8;
+  --gold-soft: rgba(56, 189, 248, 0.15);
+  --crimson: #2563eb;
+}
+body.dark-mode.view-sandra {
+  --bg: #130912;
+  --surface: #1f101d;
+  --surface-hover: #2d172a;
+  --gold: #fb7185;
+  --gold-soft: rgba(251, 113, 133, 0.16);
+  --crimson: #e11d48;
+}
+body.dark-mode.view-phil {
+  --bg: #050f0b;
+  --surface: #0c1d16;
+  --surface-hover: #122920;
+  --gold: #34d399;
+  --gold-soft: rgba(52, 211, 153, 0.16);
+  --crimson: #059669;
+}
+body.dark-mode .card-director,
+body.dark-mode .card-notes,
+body.dark-mode .comment-item {
+  color: #e2e8f0;
+}
+body.dark-mode .card-notes,
+body.dark-mode .dual-ratings,
+body.dark-mode .comment-item {
+  background: rgba(255, 255, 255, 0.04);
+}
+body.dark-mode .genre-pill,
+body.dark-mode .link-btn,
+body.dark-mode .mobile-expand-btn {
+  background: rgba(255, 255, 255, 0.06);
+  color: #e2e8f0;
+}
+body.dark-mode .modal {
+  background: #0d162c;
+  border-color: rgba(148, 163, 184, 0.2);
+}
+body.dark-mode .film-strip {
+  background: linear-gradient(to bottom, #030611, var(--bg));
+  border-bottom-color: var(--border);
+  background-image:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.14) 0 10px, transparent 10px 22px),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.14) 0 10px, transparent 10px 22px),
+    linear-gradient(to bottom, #030611, var(--bg));
+}
+body.dark-mode .film-strip-frame {
+  background: var(--surface);
+  border-color: rgba(255, 255, 255, 0.12);
+}
