@@ -298,10 +298,10 @@ function render() {
           ? '<div class="milestone-banner">♥ First Film We Saw Together</div>'
           : '';
         const lovedBanner = isLoved
-          ? '<div class="loved-banner"><span style="color:#f472b6;">♥</span> Loved</div>'
+          ? '<div class="loved-banner">😍 Loved</div>'
           : '';
         const dislikedBanner = isDisliked
-          ? '<div class="disliked-banner">▼ Rated 2★ or Below</div>'
+          ? '<div class="disliked-banner">😱 Rated 2★ or Below</div>'
           : '';
         const markSeenBtn = isUpNext
           ? `<button type="button" class="mark-seen-btn" data-id="${escapeHtml(f.id)}">✓ Mark as Seen</button>`
