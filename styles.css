@@ -1510,3 +1510,8 @@ body.view-sandra .loved-banner {
 .disliked-banner {
   background: linear-gradient(90deg, #b91c1c, #dc2626) !important;
 }
+
+#top10-hm-grid .film-card.is-expanded .poster-wrap,
+#top10-hm-grid .film-card.is-expanded .card-body {
+  display: flex !important;
+}

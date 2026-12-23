@@ -876,6 +876,7 @@ function renderTop10() {
           </div>
           <div class="mobile-summary-right">
             <span class="mobile-combined-score">HM</span>
+            <button type="button" class="delete-film-btn top10-del-btn" data-t10-idx="${origIdx}" title="Remove">🗑</button>
             <button type="button" class="mobile-expand-btn" aria-label="Expand">▾</button>
           </div>
         </div>` : ''}
@@ -937,6 +938,19 @@ document.getElementById('top10-add-btn')?.addEventListener('click', () => {
 });
 
 document.getElementById('top10-section')?.addEventListener('click', (e) => {
+  const delBtn = e.target.closest('.top10-del-btn');
+  if (delBtn) {
+    const person = currentView === 'sandra' ? 'sandra' : 'phil';
+    const items = top10Data[person].items || [];
+    const idx = Number(delBtn.dataset.t10Idx);
+    const item = items[idx];
+    if (item && confirm(`Remove "${item.title}" from Top 10?`)) {
+      top10Data[person].items.splice(idx, 1);
+      saveTop10();
+      renderTop10();
+    }
+    return;
+  }
   const mobileSummary = e.target.closest('.mobile-summary');
   if (mobileSummary) {
     const card = mobileSummary.closest('.film-card');
@@ -949,17 +963,6 @@ document.getElementById('top10-section')?.addEventListener('click', (e) => {
   }
   const person = currentView === 'sandra' ? 'sandra' : 'phil';
   const items = top10Data[person].items || [];
-  const delBtn = e.target.closest('.top10-del-btn');
-  if (delBtn) {
-    const idx = Number(delBtn.dataset.t10Idx);
-    const item = items[idx];
-    if (item && confirm(`Remove "${item.title}" from Top 10?`)) {
-      top10Data[person].items.splice(idx, 1);
-      saveTop10();
-      renderTop10();
-    }
-    return;
-  }
   const editBtn = e.target.closest('.top10-edit-btn');
   if (editBtn) {
     const idx = Number(editBtn.dataset.t10Idx);
