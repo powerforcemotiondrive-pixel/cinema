@@ -1482,3 +1482,16 @@ body.dark-mode {
 [hidden] {
   display: none !important;
 }
+
+#top10-hm-grid .mobile-summary {
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  cursor: pointer;
+}
+#top10-hm-grid .film-card:not(.is-expanded) .poster-wrap,
+#top10-hm-grid .film-card:not(.is-expanded) .card-body {
+  display: none !important;
+}

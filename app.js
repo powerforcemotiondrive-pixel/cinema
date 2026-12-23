@@ -869,6 +869,16 @@ function renderTop10() {
     return `
       <article class="film-card ${isWinner ? 'is-top10-winner' : ''}">
         ${isWinner ? '<div class="top10-winner-banner">🏆 #1 Winner</div>' : ''}
+        ${isHM ? `<div class="mobile-summary">
+          <div class="mobile-summary-info">
+            <div class="mobile-summary-title">${escapeHtml(f.title)}</div>
+            <div class="mobile-summary-meta">${f.year || '2026'} • ${escapeHtml(f.directors || 'Unknown')}</div>
+          </div>
+          <div class="mobile-summary-right">
+            <span class="mobile-combined-score">HM</span>
+            <button type="button" class="mobile-expand-btn" aria-label="Expand">▾</button>
+          </div>
+        </div>` : ''}
         <div class="poster-wrap" style="background:${fallback.bg}">
           <span class="poster-fallback-graphic" aria-hidden="true">${fallback.icon}</span>
           ${posterImg}
@@ -900,13 +910,11 @@ function renderTop10() {
     t10Grid.innerHTML = mainItems.map(renderT10Card).join('');
   }
 
-  const hmWrap = document.getElementById('top10-hm-wrap');
-  const hmBtn = document.getElementById('top10-hm-toggle-btn');
+  const hmHeading = document.getElementById('top10-hm-heading');
   const hmGrid = document.getElementById('top10-hm-grid');
-  if (hmWrap && hmBtn && hmGrid) {
-    hmWrap.hidden = hmItems.length === 0;
-    hmBtn.textContent = hmExpanded ? 'Collapse Honourable Mentions' : `Show Honourable Mentions (${hmItems.length})`;
-    hmGrid.hidden = !hmExpanded || hmItems.length === 0;
+  if (hmHeading && hmGrid) {
+    hmHeading.hidden = hmItems.length === 0;
+    hmGrid.hidden = hmItems.length === 0;
     hmGrid.innerHTML = hmItems.map(renderT10Card).join('');
   }
 }
@@ -928,12 +936,17 @@ document.getElementById('top10-add-btn')?.addEventListener('click', () => {
   modal.hidden = false;
 });
 
-document.getElementById('top10-hm-toggle-btn')?.addEventListener('click', () => {
-  hmExpanded = !hmExpanded;
-  renderTop10();
-});
-
 document.getElementById('top10-section')?.addEventListener('click', (e) => {
+  const mobileSummary = e.target.closest('.mobile-summary');
+  if (mobileSummary) {
+    const card = mobileSummary.closest('.film-card');
+    if (card) {
+      const expanded = card.classList.toggle('is-expanded');
+      const btn = card.querySelector('.mobile-expand-btn');
+      if (btn) btn.textContent = expanded ? '▴' : '▾';
+    }
+    return;
+  }
   const person = currentView === 'sandra' ? 'sandra' : 'phil';
   const items = top10Data[person].items || [];
   const delBtn = e.target.closest('.top10-del-btn');
