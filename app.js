@@ -849,7 +849,7 @@ function renderTop10() {
   const pubBtn = document.getElementById('top10-publish-btn');
   const t10Grid = document.getElementById('top10-grid');
   if (titleEl) titleEl.textContent = `${person === 'sandra' ? "Sandra's" : "Phil's"} Top 10 2026`;
-  if (pubBtn) pubBtn.textContent = entry.published ? '✓ Published (2026)' : 'Publish Top 10';
+  if (pubBtn) pubBtn.textContent = entry.published ? 'Unpublish Top 10' : 'Publish Top 10';
   if (!t10Grid) return;
 
   const sorted = [...(entry.items || [])].sort((a, b) => (a.rank || 99) - (b.rank || 99));
