@@ -79,6 +79,7 @@ let films = loadFilms();
 let currentView = 'both';
 let currentQuickFilter = 'up-next';
 let visibleLimit = 20;
+let upNextExpanded = false;
 
 const grid = document.getElementById('film-grid');
 const searchInput = document.getElementById('search-input');
@@ -400,7 +401,16 @@ function render() {
 
   if (upNextGrid) {
     upNextGrid.hidden = upNextItems.length === 0;
-    upNextGrid.innerHTML = upNextItems.map(renderCard).join('');
+    const shownUpNext = upNextExpanded ? upNextItems : upNextItems.slice(0, 1);
+    upNextGrid.innerHTML = shownUpNext.map(renderCard).join('');
+  }
+  const upNextToggleWrap = document.getElementById('up-next-toggle-wrap');
+  const upNextToggleBtn = document.getElementById('up-next-toggle-btn');
+  if (upNextToggleWrap && upNextToggleBtn) {
+    upNextToggleWrap.hidden = upNextItems.length <= 1;
+    upNextToggleBtn.textContent = upNextExpanded
+      ? 'Collapse Up Next'
+      : `Show All Up Next (${upNextItems.length})`;
   }
   grid.innerHTML = milestoneCard + regularItems.map(renderCard).join('');
 }
@@ -700,6 +710,11 @@ document.querySelectorAll('.qf-btn').forEach((btn) => {
     document.querySelectorAll('.qf-btn').forEach((b) => b.classList.toggle('active', b === btn));
     render();
   });
+});
+
+document.getElementById('up-next-toggle-btn')?.addEventListener('click', () => {
+  upNextExpanded = !upNextExpanded;
+  render();
 });
 
 document.getElementById('load-more-btn')?.addEventListener('click', () => {
