@@ -15,6 +15,7 @@ let top10Data = (() => {
 
 let isTop10View = false;
 let editingTop10Index = null;
+let hmExpanded = false;
 
 function saveTop10() {
   try {
@@ -555,7 +556,8 @@ addForm.addEventListener('submit', async (e) => {
 
   if (isTop10View) {
     const person = currentView === 'sandra' ? 'sandra' : 'phil';
-    const rank = Number(data.get('top10Rank')) || 1;
+    const rawRank = data.get('top10Rank');
+    const rank = rawRank === 'hm' ? 'hm' : (Number(rawRank) || 1);
     const t10Item = { ...newFilm, rank };
     if (editingTop10Index !== null && top10Data[person].items[editingTop10Index]) {
       top10Data[person].items[editingTop10Index] = t10Item;
@@ -852,47 +854,61 @@ function renderTop10() {
   if (pubBtn) pubBtn.textContent = entry.published ? 'Unpublish Top 10' : 'Publish Top 10';
   if (!t10Grid) return;
 
-  const sorted = [...(entry.items || [])].sort((a, b) => (a.rank || 99) - (b.rank || 99));
-  if (sorted.length === 0) {
+  const allItems = entry.items || [];
+  const mainItems = allItems.filter((x) => x.rank !== 'hm').sort((a, b) => (Number(a.rank) || 99) - (Number(b.rank) || 99));
+  const hmItems = allItems.filter((x) => x.rank === 'hm');
+
+  const renderT10Card = (f, idx) => {
+    const isHM = f.rank === 'hm';
+    const isWinner = !isHM && Number(f.rank) === 1;
+    const fallback = getFallbackTheme({ position: isHM ? idx + 11 : (f.rank || idx + 1), title: f.title });
+    const posterImg = f.poster ? `<img src="${escapeHtml(f.poster)}" alt="${escapeHtml(f.title)} poster" loading="lazy" onerror="this.remove()" />` : '';
+    const genresHtml = (f.genres || []).slice(0, 4).map((g) => `<span class="genre-pill">${escapeHtml(g)}</span>`).join('');
+    const notesHtml = f.notes ? `<p class="card-notes">"${escapeHtml(f.notes)}"</p>` : '';
+    const origIdx = allItems.indexOf(f);
+    return `
+      <article class="film-card ${isWinner ? 'is-top10-winner' : ''}">
+        ${isWinner ? '<div class="top10-winner-banner">🏆 #1 Winner</div>' : ''}
+        <div class="poster-wrap" style="background:${fallback.bg}">
+          <span class="poster-fallback-graphic" aria-hidden="true">${fallback.icon}</span>
+          ${posterImg}
+          <div class="poster-overlay"></div>
+          <div class="poster-badges">
+            <span class="top10-rank-badge">${isHM ? 'Honourable Mention' : `#${f.rank || idx + 1}`}</span>
+            ${f.imdbRating ? `<span class="badge badge-imdb">★ ${Number(f.imdbRating).toFixed(1)} IMDb</span>` : ''}
+          </div>
+          <h3 class="poster-fallback-title">${escapeHtml(f.title)}</h3>
+        </div>
+        <div class="card-body">
+          <div class="card-meta">${f.year || '2026'} • ${f.runtime ? `${f.runtime} min` : 'Runtime —'}</div>
+          <div class="card-director">Dir. ${escapeHtml(f.directors || 'Unknown')}</div>
+          <div class="genre-row">${genresHtml}</div>
+          ${notesHtml}
+          <div class="card-links">
+            <button type="button" class="link-btn top10-edit-btn" data-t10-idx="${origIdx}">✎ Edit</button>
+            <a class="link-btn" href="${getImdbUrl(f)}" target="_blank" rel="noopener noreferrer">IMDb</a>
+            <button type="button" class="delete-film-btn top10-del-btn" data-t10-idx="${origIdx}" title="Remove">🗑</button>
+          </div>
+        </div>
+      </article>
+    `;
+  };
+
+  if (allItems.length === 0) {
     t10Grid.innerHTML = '<p style="color:var(--muted);grid-column:1/-1;text-align:center;padding:2rem 0;">No Top 10 films added yet. Tap <strong>+ Add Film</strong> above to start!</p>';
-    return;
+  } else {
+    t10Grid.innerHTML = mainItems.map(renderT10Card).join('');
   }
 
-  t10Grid.innerHTML = sorted
-    .map((f, idx) => {
-      const isWinner = Number(f.rank) === 1;
-      const fallback = getFallbackTheme({ position: f.rank || idx + 1, title: f.title });
-      const posterImg = f.poster ? `<img src="${escapeHtml(f.poster)}" alt="${escapeHtml(f.title)} poster" loading="lazy" onerror="this.remove()" />` : '';
-      const genresHtml = (f.genres || []).slice(0, 4).map((g) => `<span class="genre-pill">${escapeHtml(g)}</span>`).join('');
-      const notesHtml = f.notes ? `<p class="card-notes">"${escapeHtml(f.notes)}"</p>` : '';
-      return `
-        <article class="film-card ${isWinner ? 'is-top10-winner' : ''}">
-          ${isWinner ? '<div class="top10-winner-banner">🏆 #1 Winner</div>' : ''}
-          <div class="poster-wrap" style="background:${fallback.bg}">
-            <span class="poster-fallback-graphic" aria-hidden="true">${fallback.icon}</span>
-            ${posterImg}
-            <div class="poster-overlay"></div>
-            <div class="poster-badges">
-              <span class="top10-rank-badge">#${f.rank || idx + 1}</span>
-              ${f.imdbRating ? `<span class="badge badge-imdb">★ ${Number(f.imdbRating).toFixed(1)} IMDb</span>` : ''}
-            </div>
-            <h3 class="poster-fallback-title">${escapeHtml(f.title)}</h3>
-          </div>
-          <div class="card-body">
-            <div class="card-meta">${f.year || '2026'} • ${f.runtime ? `${f.runtime} min` : 'Runtime —'}</div>
-            <div class="card-director">Dir. ${escapeHtml(f.directors || 'Unknown')}</div>
-            <div class="genre-row">${genresHtml}</div>
-            ${notesHtml}
-            <div class="card-links">
-              <button type="button" class="link-btn top10-edit-btn" data-t10-idx="${idx}">✎ Edit</button>
-              <a class="link-btn" href="${getImdbUrl(f)}" target="_blank" rel="noopener noreferrer">IMDb</a>
-              <button type="button" class="delete-film-btn top10-del-btn" data-t10-idx="${idx}" title="Remove">🗑</button>
-            </div>
-          </div>
-        </article>
-      `;
-    })
-    .join('');
+  const hmWrap = document.getElementById('top10-hm-wrap');
+  const hmBtn = document.getElementById('top10-hm-toggle-btn');
+  const hmGrid = document.getElementById('top10-hm-grid');
+  if (hmWrap && hmBtn && hmGrid) {
+    hmWrap.hidden = hmItems.length === 0;
+    hmBtn.textContent = hmExpanded ? 'Collapse Honourable Mentions' : `Show Honourable Mentions (${hmItems.length})`;
+    hmGrid.hidden = !hmExpanded || hmItems.length === 0;
+    hmGrid.innerHTML = hmItems.map(renderT10Card).join('');
+  }
 }
 
 document.getElementById('top10-btn')?.addEventListener('click', () => setTop10View(!isTop10View));
@@ -912,14 +928,20 @@ document.getElementById('top10-add-btn')?.addEventListener('click', () => {
   modal.hidden = false;
 });
 
-document.getElementById('top10-grid')?.addEventListener('click', (e) => {
+document.getElementById('top10-hm-toggle-btn')?.addEventListener('click', () => {
+  hmExpanded = !hmExpanded;
+  renderTop10();
+});
+
+document.getElementById('top10-section')?.addEventListener('click', (e) => {
   const person = currentView === 'sandra' ? 'sandra' : 'phil';
-  const sorted = [...(top10Data[person].items || [])].sort((a, b) => (a.rank || 99) - (b.rank || 99));
+  const items = top10Data[person].items || [];
   const delBtn = e.target.closest('.top10-del-btn');
   if (delBtn) {
-    const item = sorted[Number(delBtn.dataset.t10Idx)];
+    const idx = Number(delBtn.dataset.t10Idx);
+    const item = items[idx];
     if (item && confirm(`Remove "${item.title}" from Top 10?`)) {
-      top10Data[person].items = top10Data[person].items.filter((x) => x !== item);
+      top10Data[person].items.splice(idx, 1);
       saveTop10();
       renderTop10();
     }
@@ -927,9 +949,10 @@ document.getElementById('top10-grid')?.addEventListener('click', (e) => {
   }
   const editBtn = e.target.closest('.top10-edit-btn');
   if (editBtn) {
-    const item = sorted[Number(editBtn.dataset.t10Idx)];
+    const idx = Number(editBtn.dataset.t10Idx);
+    const item = items[idx];
     if (!item) return;
-    editingTop10Index = top10Data[person].items.indexOf(item);
+    editingTop10Index = idx;
     document.getElementById('top10-rank-wrap').hidden = false;
     document.getElementById('status-wrap').hidden = true;
     document.getElementById('modal-title').textContent = 'Edit Top 10 Film';
