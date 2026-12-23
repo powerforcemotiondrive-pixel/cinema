@@ -983,23 +983,7 @@ document.getElementById('top10-section')?.addEventListener('click', (e) => {
   }
 });
 
-const THEME_STORAGE = 'sandra_phil_theme_mode';
-const themeToggleBtn = document.getElementById('theme-toggle-btn');
-
-function applyTheme(isDark) {
-  document.body.classList.toggle('dark-mode', isDark);
-  if (themeToggleBtn) {
-    themeToggleBtn.textContent = isDark ? '☀️ Light' : '🌙 Dark';
-  }
-}
-
-applyTheme(localStorage.getItem(THEME_STORAGE) === 'dark');
-
-themeToggleBtn?.addEventListener('click', () => {
-  const nextDark = !document.body.classList.contains('dark-mode');
-  localStorage.setItem(THEME_STORAGE, nextDark ? 'dark' : 'light');
-  applyTheme(nextDark);
-});
+document.body.classList.add('dark-mode');
 
 populateGenres();
 updateStats();
