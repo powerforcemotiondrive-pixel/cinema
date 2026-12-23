@@ -631,6 +631,7 @@ const mainContainer = document.querySelector('main.container') || grid;
 mainContainer.addEventListener('click', (e) => {
   const mobileSummary = e.target.closest('.mobile-summary');
   if (mobileSummary) {
+    e.stopPropagation();
     const card = mobileSummary.closest('.film-card');
     if (card) {
       const expanded = card.classList.toggle('is-expanded');
@@ -953,6 +954,7 @@ document.getElementById('top10-section')?.addEventListener('click', (e) => {
   }
   const mobileSummary = e.target.closest('.mobile-summary');
   if (mobileSummary) {
+    e.stopPropagation();
     const card = mobileSummary.closest('.film-card');
     if (card) {
       const expanded = card.classList.toggle('is-expanded');
