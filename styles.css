@@ -1478,3 +1478,7 @@ body.dark-mode {
 #top10-grid .film-card .mobile-summary {
   display: none !important;
 }
+
+[hidden] {
+  display: none !important;
+}
