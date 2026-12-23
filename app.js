@@ -561,7 +561,8 @@ document.getElementById('poster-settings-btn')?.addEventListener('click', () => 
   fetchMissingPosters(trimmed);
 });
 
-grid.addEventListener('click', (e) => {
+const mainContainer = document.querySelector('main.container') || grid;
+mainContainer.addEventListener('click', (e) => {
   const mobileSummary = e.target.closest('.mobile-summary');
   if (mobileSummary) {
     const card = mobileSummary.closest('.film-card');
@@ -653,7 +654,7 @@ grid.addEventListener('click', (e) => {
   render();
 });
 
-grid.addEventListener('submit', (e) => {
+mainContainer.addEventListener('submit', (e) => {
   const form = e.target.closest('.comment-form');
   if (!form) return;
   e.preventDefault();
