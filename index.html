@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261223c" />
+  <link rel="stylesheet" href="styles.css?v=20261223e" />
 </head>
 <body>
   <div class="cinema-glow" aria-hidden="true"></div>
@@ -55,6 +55,7 @@
           <button type="button" class="view-btn" data-view="phil">Phil</button>
         </div>
         <button class="btn btn-primary" id="open-add-modal">+ Log a New Film</button>
+        <button type="button" class="btn btn-secondary" id="top10-btn" hidden>Log Top 10</button>
         <button type="button" class="btn btn-secondary" id="theme-toggle-btn" aria-label="Toggle Light/Dark mode">🌙 Dark</button>
       </div>
     </div>
@@ -95,6 +96,18 @@
       <button type="button" class="btn btn-primary" id="up-next-toggle-btn"></button>
     </div>
     <section class="film-grid" id="film-grid" aria-live="polite"></section>
+    <section id="top10-section" hidden>
+      <div class="top10-header">
+        <button type="button" class="btn btn-secondary" id="top10-back-btn">← Back</button>
+        <h2 id="top10-title">Top 10 2026</h2>
+        <div class="top10-actions">
+          <button type="button" class="btn btn-primary" id="top10-add-btn">+ Add Film</button>
+          <button type="button" class="btn btn-secondary" id="top10-publish-btn">Publish Top 10</button>
+        </div>
+      </div>
+      <div class="film-grid" id="top10-grid"></div>
+    </section>
+
     <div class="load-more-wrap" id="load-more-wrap" hidden>
       <button type="button" class="btn btn-secondary" id="load-more-btn">Show 20 More</button>
     </div>
@@ -109,7 +122,22 @@
       </div>
       <form id="add-film-form">
         <div class="form-grid">
-          <label class="full">
+          <label class="full" id="top10-rank-wrap" hidden>
+            <span>Top 10 Position (#1–#10)</span>
+            <select name="top10Rank">
+              <option value="1">#1 (Winner)</option>
+              <option value="2">#2</option>
+              <option value="3">#3</option>
+              <option value="4">#4</option>
+              <option value="5">#5</option>
+              <option value="6">#6</option>
+              <option value="7">#7</option>
+              <option value="8">#8</option>
+              <option value="9">#9</option>
+              <option value="10">#10</option>
+            </select>
+          </label>
+          <label class="full" id="status-wrap">
             <span>Status / Where Seen</span>
             <select name="status">
               <option value="Seen at the Cinema">Seen at the Cinema</option>
@@ -122,7 +150,22 @@
               <option value="up-next">Up Next (Want to See)</option>
             </select>
           </label>
-          <label class="full">
+          <label class="full" id="top10-rank-wrap" hidden>
+            <span>Top 10 Position (#1–#10)</span>
+            <select name="top10Rank">
+              <option value="1">#1 (Winner)</option>
+              <option value="2">#2</option>
+              <option value="3">#3</option>
+              <option value="4">#4</option>
+              <option value="5">#5</option>
+              <option value="6">#6</option>
+              <option value="7">#7</option>
+              <option value="8">#8</option>
+              <option value="9">#9</option>
+              <option value="10">#10</option>
+            </select>
+          </label>
+          <label class="full" id="status-wrap">
             <span>Film Title *</span>
             <div style="display:flex;gap:0.5rem;">
               <input type="text" name="title" id="modal-film-title" required placeholder="e.g. Nosferatu" />
@@ -157,15 +200,60 @@
             <span>Phil's Rating (0.5–5 ★)</span>
             <input type="number" name="philRating" step="0.5" min="0.5" max="5" placeholder="4.0" />
           </label>
-          <label class="full">
+          <label class="full" id="top10-rank-wrap" hidden>
+            <span>Top 10 Position (#1–#10)</span>
+            <select name="top10Rank">
+              <option value="1">#1 (Winner)</option>
+              <option value="2">#2</option>
+              <option value="3">#3</option>
+              <option value="4">#4</option>
+              <option value="5">#5</option>
+              <option value="6">#6</option>
+              <option value="7">#7</option>
+              <option value="8">#8</option>
+              <option value="9">#9</option>
+              <option value="10">#10</option>
+            </select>
+          </label>
+          <label class="full" id="status-wrap">
             <span>IMDb ID or URL (optional)</span>
             <input type="text" name="imdbUrl" placeholder="tt5040012 or https://www.imdb.com/title/tt5040012/" />
           </label>
-          <label class="full">
+          <label class="full" id="top10-rank-wrap" hidden>
+            <span>Top 10 Position (#1–#10)</span>
+            <select name="top10Rank">
+              <option value="1">#1 (Winner)</option>
+              <option value="2">#2</option>
+              <option value="3">#3</option>
+              <option value="4">#4</option>
+              <option value="5">#5</option>
+              <option value="6">#6</option>
+              <option value="7">#7</option>
+              <option value="8">#8</option>
+              <option value="9">#9</option>
+              <option value="10">#10</option>
+            </select>
+          </label>
+          <label class="full" id="status-wrap">
             <span>Poster Thumbnail URL (optional)</span>
             <input type="url" name="poster" placeholder="https://..." />
           </label>
-          <label class="full">
+          <label class="full" id="top10-rank-wrap" hidden>
+            <span>Top 10 Position (#1–#10)</span>
+            <select name="top10Rank">
+              <option value="1">#1 (Winner)</option>
+              <option value="2">#2</option>
+              <option value="3">#3</option>
+              <option value="4">#4</option>
+              <option value="5">#5</option>
+              <option value="6">#6</option>
+              <option value="7">#7</option>
+              <option value="8">#8</option>
+              <option value="9">#9</option>
+              <option value="10">#10</option>
+            </select>
+          </label>
+          <label class="full" id="status-wrap">
             <span>Notes / Review</span>
             <textarea name="notes" rows="3" placeholder="What did we think?"></textarea>
           </label>
@@ -182,7 +270,7 @@
     <p>Sandra &amp; Phil's Big Hot Movie Lists 2024</p>
   </footer>
 
-  <script src="films.js?v=20261223d"></script>
-  <script src="app.js?v=20261223d"></script>
+  <script src="films.js?v=20261223e"></script>
+  <script src="app.js?v=20261223e"></script>
 </body>
 </html>

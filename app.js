@@ -3,6 +3,32 @@ const OMDB_KEY_STORAGE = 'sandra_phil_omdb_key';
 const POSTER_CACHE_STORAGE = 'sandra_phil_poster_cache_v1';
 const FIREBASE_URL_STORAGE = 'sandra_phil_firebase_url';
 const DEFAULT_FIREBASE_URL = 'https://bighotcinema-default-rtdb.europe-west1.firebasedatabase.app';
+const TOP10_STORAGE = 'sandra_phil_top10_v1';
+
+let top10Data = (() => {
+  try {
+    const saved = JSON.parse(localStorage.getItem(TOP10_STORAGE) || 'null');
+    if (saved && saved.sandra && saved.phil) return saved;
+  } catch {}
+  return { sandra: { published: false, items: [] }, phil: { published: false, items: [] } };
+})();
+
+let isTop10View = false;
+let editingTop10Index = null;
+
+function saveTop10() {
+  try {
+    localStorage.setItem(TOP10_STORAGE, JSON.stringify(top10Data));
+  } catch {}
+  const fbUrl = getFirebaseUrl();
+  if (fbUrl) {
+    fetch(`${fbUrl}/top10.json`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(top10Data)
+    }).catch((err) => console.warn('Top 10 sync failed:', err));
+  }
+}
 
 function getFirebaseUrl() {
   return (localStorage.getItem(FIREBASE_URL_STORAGE) || DEFAULT_FIREBASE_URL).replace(/\/$/, '');
@@ -69,6 +95,14 @@ async function syncFromCloud() {
       render();
     } else if (data === null) {
       saveFilms(films);
+    }
+    const t10Res = await fetch(`${fbUrl}/top10.json`);
+    const t10Data = await t10Res.json();
+    if (t10Data && t10Data.sandra && t10Data.phil) {
+      top10Data = t10Data;
+      localStorage.setItem(TOP10_STORAGE, JSON.stringify(top10Data));
+      updateTop10Button();
+      if (isTop10View) renderTop10();
     }
   } catch (err) {
     console.warn('Cloud sync load failed:', err);
@@ -428,6 +462,10 @@ function closeModal() {
 }
 
 openModalBtn.addEventListener('click', () => {
+  editingTop10Index = null;
+  document.getElementById('top10-rank-wrap').hidden = true;
+  document.getElementById('status-wrap').hidden = false;
+  document.getElementById('modal-title').textContent = 'Log a Cinema Visit';
   modal.hidden = false;
 });
 closeModalBtn.addEventListener('click', closeModal);
@@ -514,6 +552,22 @@ addForm.addEventListener('submit', async (e) => {
     poster,
     url
   };
+
+  if (isTop10View) {
+    const person = currentView === 'sandra' ? 'sandra' : 'phil';
+    const rank = Number(data.get('top10Rank')) || 1;
+    const t10Item = { ...newFilm, rank };
+    if (editingTop10Index !== null && top10Data[person].items[editingTop10Index]) {
+      top10Data[person].items[editingTop10Index] = t10Item;
+    } else {
+      top10Data[person].items.push(t10Item);
+    }
+    editingTop10Index = null;
+    saveTop10();
+    renderTop10();
+    closeModal();
+    return;
+  }
 
   films.push(newFilm);
   saveFilms(films);
@@ -733,7 +787,8 @@ document.querySelectorAll('.view-btn').forEach((btn) => {
     visibleLimit = 20;
     document.querySelectorAll('.qf-btn').forEach((b) => b.classList.toggle('active', b.dataset.qf === currentQuickFilter));
     updateStats();
-    render();
+    updateTop10Button();
+    setTop10View(false);
   });
 });
 
@@ -749,6 +804,148 @@ function renderFilmStrip() {
     .map((f) => `<div class="film-strip-frame"><img src="${escapeHtml(f.poster)}" alt="" loading="lazy" onerror="this.parentElement.remove()" /></div>`)
     .join('');
 }
+
+function updateTop10Button() {
+  const btn = document.getElementById('top10-btn');
+  if (!btn) return;
+  if (currentView === 'sandra' || currentView === 'phil') {
+    btn.hidden = false;
+    const isPub = top10Data[currentView]?.published;
+    btn.textContent = isPub ? 'Top 10 2026' : 'Log Top 10';
+  } else {
+    btn.hidden = true;
+  }
+}
+
+function setTop10View(active) {
+  isTop10View = active && (currentView === 'sandra' || currentView === 'phil');
+  const top10Sec = document.getElementById('top10-section');
+  const controls = document.querySelector('.controls');
+  const qf = document.getElementById('quick-filters');
+  const meta = document.getElementById('results-meta');
+  const upNextGrid = document.getElementById('up-next-grid');
+  const upNextToggle = document.getElementById('up-next-toggle-wrap');
+  const loadMore = document.getElementById('load-more-wrap');
+
+  if (top10Sec) top10Sec.hidden = !isTop10View;
+  if (controls) controls.hidden = isTop10View;
+  if (qf) qf.hidden = isTop10View;
+  if (meta) meta.hidden = isTop10View;
+  if (grid) grid.hidden = isTop10View;
+  if (isTop10View) {
+    if (upNextGrid) upNextGrid.hidden = true;
+    if (upNextToggle) upNextToggle.hidden = true;
+    if (loadMore) loadMore.hidden = true;
+    renderTop10();
+  } else {
+    render();
+  }
+}
+
+function renderTop10() {
+  const person = currentView === 'sandra' ? 'sandra' : 'phil';
+  const entry = top10Data[person] || { published: false, items: [] };
+  const titleEl = document.getElementById('top10-title');
+  const pubBtn = document.getElementById('top10-publish-btn');
+  const t10Grid = document.getElementById('top10-grid');
+  if (titleEl) titleEl.textContent = `${person === 'sandra' ? "Sandra's" : "Phil's"} Top 10 2026`;
+  if (pubBtn) pubBtn.textContent = entry.published ? '✓ Published (2026)' : 'Publish Top 10';
+  if (!t10Grid) return;
+
+  const sorted = [...(entry.items || [])].sort((a, b) => (a.rank || 99) - (b.rank || 99));
+  if (sorted.length === 0) {
+    t10Grid.innerHTML = '<p style="color:var(--muted);grid-column:1/-1;text-align:center;padding:2rem 0;">No Top 10 films added yet. Tap <strong>+ Add Film</strong> above to start!</p>';
+    return;
+  }
+
+  t10Grid.innerHTML = sorted
+    .map((f, idx) => {
+      const isWinner = Number(f.rank) === 1;
+      const fallback = getFallbackTheme({ position: f.rank || idx + 1, title: f.title });
+      const posterImg = f.poster ? `<img src="${escapeHtml(f.poster)}" alt="${escapeHtml(f.title)} poster" loading="lazy" onerror="this.remove()" />` : '';
+      const genresHtml = (f.genres || []).slice(0, 4).map((g) => `<span class="genre-pill">${escapeHtml(g)}</span>`).join('');
+      const notesHtml = f.notes ? `<p class="card-notes">"${escapeHtml(f.notes)}"</p>` : '';
+      return `
+        <article class="film-card ${isWinner ? 'is-top10-winner' : ''}">
+          ${isWinner ? '<div class="top10-winner-banner">🏆 #1 Winner</div>' : ''}
+          <div class="poster-wrap" style="background:${fallback.bg}">
+            <span class="poster-fallback-graphic" aria-hidden="true">${fallback.icon}</span>
+            ${posterImg}
+            <div class="poster-overlay"></div>
+            <div class="poster-badges">
+              <span class="top10-rank-badge">#${f.rank || idx + 1}</span>
+              ${f.imdbRating ? `<span class="badge badge-imdb">★ ${Number(f.imdbRating).toFixed(1)} IMDb</span>` : ''}
+            </div>
+            <h3 class="poster-fallback-title">${escapeHtml(f.title)}</h3>
+          </div>
+          <div class="card-body">
+            <div class="card-meta">${f.year || '2026'} • ${f.runtime ? `${f.runtime} min` : 'Runtime —'}</div>
+            <div class="card-director">Dir. ${escapeHtml(f.directors || 'Unknown')}</div>
+            <div class="genre-row">${genresHtml}</div>
+            ${notesHtml}
+            <div class="card-links">
+              <button type="button" class="link-btn top10-edit-btn" data-t10-idx="${idx}">✎ Edit</button>
+              <a class="link-btn" href="${getImdbUrl(f)}" target="_blank" rel="noopener noreferrer">IMDb</a>
+              <button type="button" class="delete-film-btn top10-del-btn" data-t10-idx="${idx}" title="Remove">🗑</button>
+            </div>
+          </div>
+        </article>
+      `;
+    })
+    .join('');
+}
+
+document.getElementById('top10-btn')?.addEventListener('click', () => setTop10View(!isTop10View));
+document.getElementById('top10-back-btn')?.addEventListener('click', () => setTop10View(false));
+document.getElementById('top10-publish-btn')?.addEventListener('click', () => {
+  const person = currentView === 'sandra' ? 'sandra' : 'phil';
+  top10Data[person].published = !top10Data[person].published;
+  saveTop10();
+  updateTop10Button();
+  renderTop10();
+});
+document.getElementById('top10-add-btn')?.addEventListener('click', () => {
+  editingTop10Index = null;
+  document.getElementById('top10-rank-wrap').hidden = false;
+  document.getElementById('status-wrap').hidden = true;
+  document.getElementById('modal-title').textContent = 'Add to Top 10 (2026)';
+  modal.hidden = false;
+});
+
+document.getElementById('top10-grid')?.addEventListener('click', (e) => {
+  const person = currentView === 'sandra' ? 'sandra' : 'phil';
+  const sorted = [...(top10Data[person].items || [])].sort((a, b) => (a.rank || 99) - (b.rank || 99));
+  const delBtn = e.target.closest('.top10-del-btn');
+  if (delBtn) {
+    const item = sorted[Number(delBtn.dataset.t10Idx)];
+    if (item && confirm(`Remove "${item.title}" from Top 10?`)) {
+      top10Data[person].items = top10Data[person].items.filter((x) => x !== item);
+      saveTop10();
+      renderTop10();
+    }
+    return;
+  }
+  const editBtn = e.target.closest('.top10-edit-btn');
+  if (editBtn) {
+    const item = sorted[Number(editBtn.dataset.t10Idx)];
+    if (!item) return;
+    editingTop10Index = top10Data[person].items.indexOf(item);
+    document.getElementById('top10-rank-wrap').hidden = false;
+    document.getElementById('status-wrap').hidden = true;
+    document.getElementById('modal-title').textContent = 'Edit Top 10 Film';
+    addForm.elements.top10Rank.value = String(item.rank || 1);
+    addForm.elements.title.value = item.title || '';
+    addForm.elements.year.value = item.year || 2026;
+    addForm.elements.runtime.value = item.runtime || '';
+    addForm.elements.directors.value = item.directors || '';
+    addForm.elements.genres.value = (item.genres || []).join(', ');
+    addForm.elements.imdbRating.value = item.imdbRating || '';
+    addForm.elements.imdbUrl.value = item.url || '';
+    addForm.elements.poster.value = item.poster || '';
+    addForm.elements.notes.value = item.notes || '';
+    modal.hidden = false;
+  }
+});
 
 const THEME_STORAGE = 'sandra_phil_theme_mode';
 const themeToggleBtn = document.getElementById('theme-toggle-btn');

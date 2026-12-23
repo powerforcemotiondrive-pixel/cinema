@@ -1423,3 +1423,58 @@ body.dark-mode {
 .up-next-banner {
   color: #ffffff !important;
 }
+
+/* Top 10 2026 */
+.top10-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.top10-header h2 {
+  font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+  font-size: 1.35rem;
+  font-weight: 800;
+}
+
+.top10-actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.film-card.is-top10-winner {
+  border: 2px solid var(--gold) !important;
+  box-shadow: 0 6px 24px var(--gold-soft) !important;
+}
+
+.top10-winner-banner {
+  background: linear-gradient(90deg, var(--gold), var(--crimson));
+  color: #ffffff;
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-align: center;
+  padding: 0.35rem 0.75rem;
+}
+
+.top10-rank-badge {
+  background: var(--gold);
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 0.78rem;
+  padding: 0.25rem 0.6rem;
+  border-radius: 6px;
+}
+
+#top10-grid .film-card .poster-wrap,
+#top10-grid .film-card .card-body {
+  display: flex !important;
+}
+#top10-grid .film-card .mobile-summary {
+  display: none !important;
+}
