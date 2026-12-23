@@ -1495,3 +1495,18 @@ body.dark-mode {
 #top10-hm-grid .film-card:not(.is-expanded) .card-body {
   display: none !important;
 }
+
+body.view-sandra .film-card.is-loved {
+  border-color: #ec4899 !important;
+  box-shadow: 0 4px 20px rgba(236, 72, 153, 0.18) !important;
+}
+body.view-sandra .loved-banner {
+  background: linear-gradient(90deg, #ec4899, #db2777) !important;
+}
+.film-card.is-disliked {
+  border-color: #dc2626 !important;
+  box-shadow: 0 4px 20px rgba(185, 28, 28, 0.22) !important;
+}
+.disliked-banner {
+  background: linear-gradient(90deg, #b91c1c, #dc2626) !important;
+}
