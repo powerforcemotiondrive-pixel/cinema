@@ -99,8 +99,11 @@ async function syncFromCloud() {
     }
     const t10Res = await fetch(`${fbUrl}/top10.json`);
     const t10Data = await t10Res.json();
-    if (t10Data && t10Data.sandra && t10Data.phil) {
-      top10Data = t10Data;
+    if (t10Data) {
+      top10Data = {
+        sandra: { published: Boolean(t10Data.sandra?.published), items: Array.isArray(t10Data.sandra?.items) ? t10Data.sandra.items : [] },
+        phil: { published: Boolean(t10Data.phil?.published), items: Array.isArray(t10Data.phil?.items) ? t10Data.phil.items : [] }
+      };
       localStorage.setItem(TOP10_STORAGE, JSON.stringify(top10Data));
       updateTop10Button();
       if (isTop10View) renderTop10();
@@ -556,6 +559,8 @@ addForm.addEventListener('submit', async (e) => {
 
   if (isTop10View) {
     const person = currentView === 'sandra' ? 'sandra' : 'phil';
+    if (!top10Data[person]) top10Data[person] = { published: false, items: [] };
+    if (!Array.isArray(top10Data[person].items)) top10Data[person].items = [];
     const rawRank = data.get('top10Rank');
     const rank = rawRank === 'hm' ? 'hm' : (Number(rawRank) || 1);
     const t10Item = { ...newFilm, rank };
