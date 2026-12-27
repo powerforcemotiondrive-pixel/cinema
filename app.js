@@ -521,7 +521,8 @@ document.getElementById('autofill-btn')?.addEventListener('click', async () => {
       if (data.Search.length === 1) {
         await fillFormFromImdbId(data.Search[0].imdbID, apiKey);
       } else if (resultsEl) {
-        resultsEl.innerHTML = data.Search.slice(0, 8)
+        const sortedResults = [...data.Search].sort((a, b) => (parseInt(b.Year, 10) || 0) - (parseInt(a.Year, 10) || 0));
+        resultsEl.innerHTML = sortedResults.slice(0, 10)
           .map((m) => {
             const thumb = m.Poster && m.Poster !== 'N/A' ? `<img src="${escapeHtml(m.Poster)}" alt="" />` : '';
             return `<button type="button" class="autofill-item" data-imdb="${escapeHtml(m.imdbID)}">${thumb}<span><strong>${escapeHtml(m.Title)}</strong> (${escapeHtml(m.Year)})</span></button>`;
