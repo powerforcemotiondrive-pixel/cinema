@@ -463,6 +463,11 @@ const addForm = document.getElementById('add-film-form');
 function closeModal() {
   modal.hidden = true;
   addForm.reset();
+  const af = document.getElementById('autofill-results');
+  if (af) {
+    af.hidden = true;
+    af.innerHTML = '';
+  }
 }
 
 openModalBtn.addEventListener('click', () => {
@@ -478,8 +483,24 @@ modal.addEventListener('click', (e) => {
   if (e.target === modal) closeModal();
 });
 
+async function fillFormFromImdbId(imdbId, apiKey) {
+  const res = await fetch(`https://www.omdbapi.com/?i=${encodeURIComponent(imdbId)}&apikey=${encodeURIComponent(apiKey)}`);
+  const data = await res.json();
+  if (data && data.Response === 'True') {
+    if (data.Title) addForm.elements.title.value = data.Title;
+    if (data.Year) addForm.elements.year.value = parseInt(data.Year, 10) || '';
+    if (data.Runtime && data.Runtime !== 'N/A') addForm.elements.runtime.value = parseInt(data.Runtime, 10) || '';
+    if (data.Director && data.Director !== 'N/A') addForm.elements.directors.value = data.Director;
+    if (data.Genre && data.Genre !== 'N/A') addForm.elements.genres.value = data.Genre;
+    if (data.imdbRating && data.imdbRating !== 'N/A') addForm.elements.imdbRating.value = data.imdbRating;
+    if (data.imdbID) addForm.elements.imdbUrl.value = `https://www.imdb.com/title/${data.imdbID}/`;
+    if (data.Poster && data.Poster !== 'N/A') addForm.elements.poster.value = data.Poster;
+  }
+}
+
 document.getElementById('autofill-btn')?.addEventListener('click', async () => {
   const titleInput = document.getElementById('modal-film-title');
+  const resultsEl = document.getElementById('autofill-results');
   const title = titleInput ? titleInput.value.trim() : '';
   if (!title) {
     alert('Please enter a film title first.');
@@ -488,19 +509,26 @@ document.getElementById('autofill-btn')?.addEventListener('click', async () => {
   const btn = document.getElementById('autofill-btn');
   btn.textContent = 'Searching...';
   btn.disabled = true;
+  if (resultsEl) {
+    resultsEl.hidden = true;
+    resultsEl.innerHTML = '';
+  }
   const apiKey = localStorage.getItem(OMDB_KEY_STORAGE) || 'e05b302a';
   try {
-    const res = await fetch(`https://www.omdbapi.com/?t=${encodeURIComponent(title)}&apikey=${encodeURIComponent(apiKey)}`);
+    const res = await fetch(`https://www.omdbapi.com/?s=${encodeURIComponent(title)}&type=movie&apikey=${encodeURIComponent(apiKey)}`);
     const data = await res.json();
-    if (data && data.Response === 'True') {
-      if (data.Title) addForm.elements.title.value = data.Title;
-      if (data.Year) addForm.elements.year.value = parseInt(data.Year, 10) || '';
-      if (data.Runtime && data.Runtime !== 'N/A') addForm.elements.runtime.value = parseInt(data.Runtime, 10) || '';
-      if (data.Director && data.Director !== 'N/A') addForm.elements.directors.value = data.Director;
-      if (data.Genre && data.Genre !== 'N/A') addForm.elements.genres.value = data.Genre;
-      if (data.imdbRating && data.imdbRating !== 'N/A') addForm.elements.imdbRating.value = data.imdbRating;
-      if (data.imdbID) addForm.elements.imdbUrl.value = `https://www.imdb.com/title/${data.imdbID}/`;
-      if (data.Poster && data.Poster !== 'N/A') addForm.elements.poster.value = data.Poster;
+    if (data && data.Response === 'True' && Array.isArray(data.Search) && data.Search.length > 0) {
+      if (data.Search.length === 1) {
+        await fillFormFromImdbId(data.Search[0].imdbID, apiKey);
+      } else if (resultsEl) {
+        resultsEl.innerHTML = data.Search.slice(0, 8)
+          .map((m) => {
+            const thumb = m.Poster && m.Poster !== 'N/A' ? `<img src="${escapeHtml(m.Poster)}" alt="" />` : '';
+            return `<button type="button" class="autofill-item" data-imdb="${escapeHtml(m.imdbID)}">${thumb}<span><strong>${escapeHtml(m.Title)}</strong> (${escapeHtml(m.Year)})</span></button>`;
+          })
+          .join('');
+        resultsEl.hidden = false;
+      }
     } else {
       alert(`Could not find "${title}" on OMDb.`);
     }
@@ -509,6 +537,20 @@ document.getElementById('autofill-btn')?.addEventListener('click', async () => {
   } finally {
     btn.textContent = '🔍 Auto-Fill';
     btn.disabled = false;
+  }
+});
+
+document.getElementById('autofill-results')?.addEventListener('click', async (e) => {
+  const item = e.target.closest('.autofill-item');
+  if (!item) return;
+  const imdbId = item.dataset.imdb;
+  const resultsEl = document.getElementById('autofill-results');
+  const apiKey = localStorage.getItem(OMDB_KEY_STORAGE) || 'e05b302a';
+  item.textContent = 'Loading...';
+  await fillFormFromImdbId(imdbId, apiKey);
+  if (resultsEl) {
+    resultsEl.hidden = true;
+    resultsEl.innerHTML = '';
   }
 });
 
