@@ -706,6 +706,8 @@ mainContainer.addEventListener('click', (e) => {
     const film = films.find((f) => f.id === markSeenBtn.dataset.id);
     if (film) {
       film.status = 'seen';
+      const maxPos = films.reduce((m, x) => Math.max(m, Number(x.position) || 0), 0);
+      film.position = maxPos + 1;
       saveFilms(films);
       updateStats();
       render();
