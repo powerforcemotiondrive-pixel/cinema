@@ -502,8 +502,10 @@ document.getElementById('autofill-btn')?.addEventListener('click', async () => {
   const titleInput = document.getElementById('modal-film-title');
   const resultsEl = document.getElementById('autofill-results');
   const title = titleInput ? titleInput.value.trim() : '';
-  if (!title) {
-    alert('Please enter a film title first.');
+  const imdbField = addForm.elements.imdbUrl ? addForm.elements.imdbUrl.value.trim() : '';
+  const directTt = (title.match(/tt\d+/) || imdbField.match(/tt\d+/));
+  if (!title && !directTt) {
+    alert('Please enter a film title or IMDb ID first.');
     return;
   }
   const btn = document.getElementById('autofill-btn');
@@ -515,6 +517,10 @@ document.getElementById('autofill-btn')?.addEventListener('click', async () => {
   }
   const apiKey = localStorage.getItem(OMDB_KEY_STORAGE) || 'e05b302a';
   try {
+    if (directTt) {
+      await fillFormFromImdbId(directTt[0], apiKey);
+      return;
+    }
     const res = await fetch(`https://www.omdbapi.com/?s=${encodeURIComponent(title)}&type=movie&apikey=${encodeURIComponent(apiKey)}`);
     const data = await res.json();
     if (data && data.Response === 'True' && Array.isArray(data.Search) && data.Search.length > 0) {
