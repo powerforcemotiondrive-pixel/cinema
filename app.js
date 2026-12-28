@@ -566,6 +566,15 @@ document.getElementById('autofill-btn')?.addEventListener('click', async () => {
   }
 });
 
+document.getElementById('find-imdb-btn')?.addEventListener('click', () => {
+  const titleInput = document.getElementById('modal-film-title');
+  const title = titleInput ? titleInput.value.trim() : '';
+  const url = title
+    ? `https://www.imdb.com/find/?q=${encodeURIComponent(title)}`
+    : 'https://www.imdb.com/';
+  window.open(url, '_blank', 'noopener,noreferrer');
+});
+
 document.getElementById('autofill-results')?.addEventListener('click', async (e) => {
   const item = e.target.closest('.autofill-item');
   if (!item) return;
