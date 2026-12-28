@@ -521,13 +521,32 @@ document.getElementById('autofill-btn')?.addEventListener('click', async () => {
       await fillFormFromImdbId(directTt[0], apiKey);
       return;
     }
-    const res = await fetch(`https://www.omdbapi.com/?s=${encodeURIComponent(title)}&type=movie&apikey=${encodeURIComponent(apiKey)}`);
-    const data = await res.json();
-    if (data && data.Response === 'True' && Array.isArray(data.Search) && data.Search.length > 0) {
-      if (data.Search.length === 1) {
-        await fillFormFromImdbId(data.Search[0].imdbID, apiKey);
+    const curYear = new Date().getFullYear();
+    const [sRes, yCurrRes, yPrevRes] = await Promise.all([
+      fetch(`https://www.omdbapi.com/?s=${encodeURIComponent(title)}&type=movie&apikey=${encodeURIComponent(apiKey)}`),
+      fetch(`https://www.omdbapi.com/?t=${encodeURIComponent(title)}&y=${curYear}&type=movie&apikey=${encodeURIComponent(apiKey)}`),
+      fetch(`https://www.omdbapi.com/?t=${encodeURIComponent(title)}&y=${curYear - 1}&type=movie&apikey=${encodeURIComponent(apiKey)}`)
+    ]);
+    const [sData, yCurr, yPrev] = await Promise.all([sRes.json(), yCurrRes.json(), yPrevRes.json()]);
+    const pool = [];
+    const seenIds = new Set();
+    const addCandidate = (m) => {
+      if (m && m.imdbID && !seenIds.has(m.imdbID)) {
+        seenIds.add(m.imdbID);
+        pool.push({ Title: m.Title, Year: m.Year, imdbID: m.imdbID, Poster: m.Poster });
+      }
+    };
+    if (yCurr && yCurr.Response === 'True') addCandidate(yCurr);
+    if (yPrev && yPrev.Response === 'True') addCandidate(yPrev);
+    if (sData && sData.Response === 'True' && Array.isArray(sData.Search)) {
+      sData.Search.forEach(addCandidate);
+    }
+
+    if (pool.length > 0) {
+      if (pool.length === 1) {
+        await fillFormFromImdbId(pool[0].imdbID, apiKey);
       } else if (resultsEl) {
-        const sortedResults = [...data.Search].sort((a, b) => (parseInt(b.Year, 10) || 0) - (parseInt(a.Year, 10) || 0));
+        const sortedResults = [...pool].sort((a, b) => (parseInt(b.Year, 10) || 0) - (parseInt(a.Year, 10) || 0));
         resultsEl.innerHTML = sortedResults.slice(0, 10)
           .map((m) => {
             const thumb = m.Poster && m.Poster !== 'N/A' ? `<img src="${escapeHtml(m.Poster)}" alt="" />` : '';
